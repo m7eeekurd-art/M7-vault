@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V5';
+const CACHE_KEY = 'M7_VAULT_CACHE_V7';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -38,14 +38,14 @@ const GAME_POPULARITY = {
 // ڕێزبەندییا کارتێن ژ هەمیا بەرنیاستر ل دەستپێکێ
 const CARD_POPULARITY = {
   pubgm_voucher: 1,
-  gplay: 2,
-  apple: 3,
-  psn: 4,
-  steam: 5,
-  razer: 6,
-  roblox: 7,
-  xbox: 8,
-  tgstars: 9,
+  telegram: 2,
+  gplay: 3,
+  apple: 4,
+  psn: 5,
+  steam: 6,
+  razer: 7,
+  roblox: 8,
+  xbox: 9,
   nintendo: 10,
   netflix: 11,
   spotify: 12,
@@ -54,7 +54,7 @@ const CARD_POPULARITY = {
 };
 
 const DEFAULT_CATALOG = [
-  { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پەبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 1896, sellUSD: 1.12, needsPlayerId: true },
+  { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پوبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پوبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 1896, sellUSD: 1.12, needsPlayerId: true },
   { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 1930, sellUSD: 1.14, needsPlayerId: true },
   { id: 'game___8ball___20000 Coins', orderKind: 'game', category: 'games', groupId: '8ball', groupTitle: { ar: 'كوينز 8 بول بول', ku: 'کۆینێن بلیارد 8 Ball', en: '8 Ball Pool' }, name: { ar: 'كوينز 8 بول بول 20,000 Coins', ku: 'کۆینێن بلیارد 20,000 Coins', en: '8 Ball Pool 20,000 Coins' }, sellIQD: 1850, sellUSD: 1.09, needsPlayerId: true },
   { id: 'game___deltaforce___60 Coins', orderKind: 'game', category: 'games', groupId: 'deltaforce', groupTitle: { ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' }, name: { ar: 'كوينز دلتا فورس 60 Coins', ku: 'کۆینێن دێلتا فۆرس 60 Coins', en: 'Delta Force 60 Coins' }, sellIQD: 1890, sellUSD: 1.11, needsPlayerId: true },
@@ -67,11 +67,92 @@ const DEFAULT_CATALOG = [
 
 let storeData = { user: { balance: 0 }, catalog: DEFAULT_CATALOG, orders: [], rate: 1700 };
 
-function cleanInvalidProducts(list) {
-  return (list || []).filter(item => {
-    const str = `${item.groupId || ''} ${item.name?.en || ''} ${item.name?.ar || ''}`.toLowerCase();
-    return !str.includes('binance') && !str.includes('bnb') && !str.includes('busd') && !str.includes('test 1') && !str.includes('test1');
-  });
+const CARD_MATCH_KEYWORDS = [
+  'gift card', 'giftcard', 'voucher', 'redeem', 'cd key', 'cd-key',
+  'pin', 'pins', 'e-pin', 'epin', 'subscription', 'nitro',
+  'telegram', 'tg stars', 'google play', 'gplay', 'apple', 'itunes',
+  'app store', 'steam', 'playstation', 'psn', 'xbox', 'nintendo',
+  'eshop', 'razer', 'roblox', 'netflix', 'spotify', 'discord',
+  'amazon', 'shahid', 'starzplay', 'anghami', 'osn', 'crunchyroll',
+  'canva', 'chatgpt', 'openai', 'microsoft', 'office', 'windows',
+  'kaspersky', 'nordvpn', 'expressvpn', 'visa', 'mastercard', 'wallet code'
+];
+
+function getCanonicalGroupKey(rawGroupId, rawTitle) {
+  const combined = `${rawGroupId || ''} ${rawTitle || ''}`.toLowerCase();
+  if (combined.includes('eafc') || combined.includes('ea fc') || combined.includes('ea sports fc') || combined.includes('fc 24') || combined.includes('fc24') || combined.includes('fc 25') || combined.includes('fifa')) return 'eafc';
+  if (combined.includes('telegram') || combined.includes('tg stars')) return 'telegram';
+  if (combined.includes('pubg') && (combined.includes('voucher') || combined.includes('code') || combined.includes('pin'))) return 'pubgm_voucher';
+  if (combined.includes('pubg')) return 'pubgm';
+  if (combined.includes('free fire') || combined.includes('freefire')) return 'freefire';
+  if (combined.includes('8 ball') || combined.includes('8ball')) return '8ball';
+  if (combined.includes('delta force')) return 'deltaforce';
+  if (combined.includes('call of duty') || combined.includes('codm')) return 'codm';
+  if (combined.includes('mobile legends') || combined.includes('mlbb')) return 'mlbb';
+  if (combined.includes('google play') || combined.includes('gplay')) return 'gplay';
+  if (combined.includes('apple') || combined.includes('itunes')) return 'apple';
+  if (combined.includes('steam')) return 'steam';
+  if (combined.includes('playstation') || combined.includes('psn')) return 'psn';
+  if (combined.includes('razer')) return 'razer';
+  if (combined.includes('roblox')) return 'roblox';
+  if (combined.includes('xbox')) return 'xbox';
+
+  const clean = String(rawTitle || rawGroupId || '')
+    .toLowerCase()
+    .replace(/\((global|mena|us|usa|uk|eu|tr|br|sea|asia|id|my|sg|ph|th|direct|top[- ]?up|pin|voucher|card)\)/ig, '')
+    .replace(/\b(global|direct|top[- ]?up|recharge)\b/ig, '')
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, '_')
+    .replace(/^_|_$/g, '');
+
+  return clean || String(rawGroupId || 'other');
+}
+
+function normalizeCatalogItems(list) {
+  const seenIds = new Set();
+  const seenUniquePackages = new Set();
+  const output = [];
+
+  for (const item of (list || [])) {
+    if (!item || !item.id || seenIds.has(item.id)) continue;
+
+    const str = `${item.groupId || ''} ${item.groupTitle?.en || ''} ${item.name?.en || ''} ${item.name?.ar || ''}`.toLowerCase();
+    if (str.includes('binance') || str.includes('bnb') || str.includes('busd') || str.includes('test 1') || str.includes('test1')) continue;
+
+    const isCard =
+      item.category === 'cards' ||
+      item.orderKind === 'card' ||
+      CARD_MATCH_KEYWORDS.some(kw => str.includes(kw)) ||
+      /\bcard(s)?\b/i.test(str);
+
+    const fixedCategory = isCard ? 'cards' : 'games';
+    const baseTitleEn = item.groupTitle?.en || item.groupTitle?.ar || item.name?.en || '';
+    const fixedGroupId = getCanonicalGroupKey(item.groupId, baseTitleEn);
+
+    const kuGroupTitle = (item.groupTitle?.ku || '').replace(/پەبجی/g, 'پوبجی');
+    const kuItemTitle = (item.name?.ku || '').replace(/پەبجی/g, 'پوبجی');
+
+    const pkgDedupeKey = `${fixedCategory}::${fixedGroupId}::${String(item.name?.en || item.name?.ar || '').toLowerCase().replace(/\s+/g, ' ').trim()}::${item.sellIQD}`;
+    if (seenUniquePackages.has(pkgDedupeKey)) continue;
+
+    seenIds.add(item.id);
+    seenUniquePackages.add(pkgDedupeKey);
+
+    output.push({
+      ...item,
+      category: fixedCategory,
+      groupId: fixedGroupId,
+      groupTitle: {
+        ...item.groupTitle,
+        ku: kuGroupTitle
+      },
+      name: {
+        ...item.name,
+        ku: kuItemTitle
+      }
+    });
+  }
+
+  return output;
 }
 
 try {
@@ -79,17 +160,17 @@ try {
   if (saved && Array.isArray(saved.catalog) && saved.catalog.length) {
     storeData = {
       user: saved.user || { balance: 0 },
-      catalog: cleanInvalidProducts(saved.catalog),
+      catalog: normalizeCatalogItems(saved.catalog),
       orders: Array.isArray(saved.orders) ? saved.orders : [],
       rate: saved.rate || 1700
     };
   }
 } catch (_) {}
 
-// لۆگۆیێن یەدەگ بتنێ بۆ وان بەرهەمان یێن د سێرڤەری دا وێنە نەبیت
 const BRAND_SVGS = {
   pubgm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_pubg26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="55%" stop-color="#D97706"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_pubg26)"/><path d="M17 25C17 16 23.5 11 32 11C40.5 11 47 16 47 25V37H17V25Z" fill="#0F172A" stroke="#FEF08A" stroke-width="2.5"/><rect x="20" y="24" width="24" height="7.5" rx="2" fill="#FACC15"/><path d="M23 37V41H41V37" stroke="#FEF08A" stroke-width="2.2"/><text x="32" y="54" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="900" font-family="sans-serif">PUBG</text></svg>`,
   pubgm_voucher: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ucv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0F172A"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#FACC15" stroke-width="2.5"/><circle cx="32" cy="27" r="14" fill="url(#g_ucv)"/><text x="32" y="32" text-anchor="middle" fill="#090D16" font-size="13" font-weight="900" font-family="sans-serif">UC</text><text x="32" y="53" text-anchor="middle" fill="#FDE047" font-size="8.5" font-weight="900" font-family="sans-serif">VOUCHER</text></svg>`,
+  telegram: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_tg26" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_tg26)"/><path d="M48 18L14 31.5L25.5 35.5L42 24.5L29 37L42 46.5L48 18Z" fill="#FFF"/><polygon points="29,37 28,46 33.5,40.5" fill="#BAE6FD"/></svg>`,
   freefire: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ff26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF512F"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ff26)"/><path d="M36 10L22 31H32L26 51L45 27H34L36 10Z" fill="#FEF08A"/><text x="32" y="58" text-anchor="middle" fill="#FFF" font-size="8.5" font-weight="900" font-family="sans-serif">FREE FIRE</text></svg>`,
   '8ball': `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_8b26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#064E3B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_8b26)"/><circle cx="32" cy="30" r="19" fill="#090D16" stroke="#FBBF24" stroke-width="2"/><circle cx="32" cy="30" r="8.5" fill="#FFF"/><text x="32" y="34.5" text-anchor="middle" fill="#090D16" font-size="13" font-weight="900" font-family="sans-serif">8</text><text x="32" y="57" text-anchor="middle" fill="#FEF08A" font-size="8" font-weight="900" font-family="sans-serif">8 BALL POOL</text></svg>`,
   deltaforce: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_df26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_df26)"/><polygon points="32,10 49,44 32,36 15,44" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5"/><text x="32" y="56" text-anchor="middle" fill="#FFF" font-size="8" font-weight="900" font-family="sans-serif">DELTA FORCE</text></svg>`,
@@ -119,7 +200,6 @@ const BRAND_SVGS = {
   razer: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><circle cx="32" cy="32" r="18" fill="none" stroke="#22C55E" stroke-width="3.5"/><path d="M26 24L38 32L26 40" fill="none" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   roblox: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#18181B"/><g transform="rotate(14 32 32)"><rect x="17" y="17" width="30" height="30" rx="4" fill="#F4F4F5"/><rect x="28" y="28" width="8" height="8" fill="#18181B"/></g></svg>`,
   xbox: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#107C10"/><circle cx="32" cy="32" r="18" fill="none" stroke="#FFF" stroke-width="3"/><path d="M22 22L42 42M42 22L22 42" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  tgstars: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0EA5E9"/><polygon points="32,13 37.5,25 50.5,26.5 41,35.5 43.5,48.5 32,42 20.5,48.5 23,35.5 13.5,26.5 26.5,25" fill="#FACC15"/></svg>`,
   nintendo: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#E60012"/><rect x="18" y="16" width="11" height="32" rx="5" fill="#FFF"/><rect x="35" y="16" width="11" height="32" rx="5" fill="none" stroke="#FFF" stroke-width="3"/></svg>`,
   netflix: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><path d="M21 15H27L37 49H31L21 15Z" fill="#E50914"/><rect x="21" y="15" width="6" height="34" fill="#B91C1C"/><rect x="37" y="15" width="6" height="34" fill="#B91C1C"/></svg>`,
   spotify: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1DB954"/><path d="M20 26C28 24 37 25 44 29M22 33C28 31 35 32 41 35M24 40C29 39 34 39 38 42" stroke="#090D16" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
@@ -148,9 +228,12 @@ function getFallbackMonogramSvg(title, seedStr) {
   return `<svg viewBox="0 0 64 64"><defs><linearGradient id="gm_${Math.abs(hash)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gm_${Math.abs(hash)})"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="21" font-weight="900" font-family="sans-serif">${initials}</text></svg>`;
 }
 
-// ل دەستپێکێ وێنەیێ ڕاستەقینە یێ سێرڤەری دئینیت و بتنێ ئەگەر نەبیت لۆگۆیێ یەدەگ ددانیت
-function getLogoHtml(groupId, title, logoUrl) {
-  const fallbackSvg = BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+function getLogoHtml(groupId, title, logoUrl, category = 'games') {
+  const brandSvg = BRAND_SVGS[groupId];
+  if (category === 'cards' && brandSvg) {
+    return brandSvg;
+  }
+  const fallbackSvg = brandSvg || getFallbackMonogramSvg(title, groupId);
   if (logoUrl && /^https?:\/\//i.test(logoUrl)) {
     const safeUrl = logoUrl.replace(/"/g, '&quot;');
     return `<img src="${safeUrl}" alt="" decoding="async" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackSvg)}')" />`;
@@ -158,8 +241,7 @@ function getLogoHtml(groupId, title, logoUrl) {
   return fallbackSvg;
 }
 
-// ڕێکخستنا پاکێجان ب تەسەلسل (UC و دراڤێ سەرەکی ل دەستپێکێ ژ بچیک بۆ مەزن)
-function sortPackagesSequentially(items, groupId) {
+function sortPackagesSequentially(items) {
   return [...items].sort((a, b) => {
     const na = `${a.name?.en || ''} ${a.name?.ar || ''}`.toLowerCase();
     const nb = `${b.name?.en || ''} ${b.name?.ar || ''}`.toLowerCase();
@@ -197,8 +279,8 @@ const I18N = {
     packagesAvailable: 'باقة',
     startsFrom: 'من',
     instantGameTag: 'شحن مباشر عبر Player ID ⚡',
-    instantCardTag: 'كود رقمي فوري ⚡',
-    playerPlaceholder: 'أدخل Player ID الخاص بك',
+    instantCardTag: 'كود / تفعيل فوري ⚡',
+    playerPlaceholder: 'أدخل Player ID أو المعرف الخاص بك',
     confirmBuy: 'تأكيد الشراء ⚡',
     cancel: 'إلغاء',
     topupTitle: 'شحن رصيد المحفظة',
@@ -229,8 +311,8 @@ const I18N = {
     packagesAvailable: 'پاکێج',
     startsFrom: 'ژ',
     instantGameTag: 'شەحنا ڕاستەوخۆ ب Player ID ⚡',
-    instantCardTag: 'کۆدێ دیجیتاڵی یێ ئێکسەر ⚡',
-    playerPlaceholder: 'کۆدێ یاریکەری (Player ID) بنڤیسە',
+    instantCardTag: 'کۆد / چالاککرنا ئێکسەر ⚡',
+    playerPlaceholder: 'کۆدێ یاریکەری یان ئەکاونتی بنڤیسە',
     confirmBuy: 'پشتڕاستکرنا کڕینێ ⚡',
     cancel: 'پەشیمانبوون',
     topupTitle: 'پڕکرنا بالانسێ جزدانێ',
@@ -261,8 +343,8 @@ const I18N = {
     packagesAvailable: 'pkgs',
     startsFrom: 'From',
     instantGameTag: 'Direct Player ID Top-Up ⚡',
-    instantCardTag: 'Instant Digital Code ⚡',
-    playerPlaceholder: 'Enter your Player ID',
+    instantCardTag: 'Instant Code / Activation ⚡',
+    playerPlaceholder: 'Enter your Player ID or Username',
     confirmBuy: 'Confirm Purchase ⚡',
     cancel: 'Cancel',
     topupTitle: 'Top Up Wallet Balance',
@@ -344,8 +426,7 @@ function renderContent() {
           (x.name?.ar || '').toLowerCase().includes(q) ||
           (x.name?.ku || '').toLowerCase().includes(q) ||
           (x.name?.en || '').toLowerCase().includes(q)
-        ),
-        ''
+        )
       );
 
       if (!filtered.length) {
@@ -357,7 +438,7 @@ function renderContent() {
       let listHtml = '<div class="items-list">';
       filtered.forEach(item => {
         const title = item.name?.[currentLang] || item.name?.ar || '';
-        const logoHtml = getLogoHtml(item.groupId, title, item.logoUrl);
+        const logoHtml = getLogoHtml(item.groupId, title, item.logoUrl, currentTab);
         listHtml += `
           <div class="item-card">
             <div class="item-left">
@@ -380,19 +461,27 @@ function renderContent() {
     }
 
     const groupsMap = new Map();
+
     catItems.forEach(item => {
-      if (!groupsMap.has(item.groupId)) {
-        groupsMap.set(item.groupId, {
-          groupId: item.groupId,
+      const gKey = getCanonicalGroupKey(item.groupId, item.groupTitle?.en || item.groupTitle?.ar || '');
+
+      if (!groupsMap.has(gKey)) {
+        groupsMap.set(gKey, {
+          groupId: gKey,
           logoUrl: item.logoUrl || '',
           groupTitle: item.groupTitle || item.name,
           minIQD: item.sellIQD,
           minUSD: item.sellUSD,
-          items: [item]
+          items: [item],
+          seenPkgKeys: new Set([`${String(item.name?.en || item.name?.ar || '').toLowerCase().trim()}::${item.sellIQD}`])
         });
       } else {
-        const g = groupsMap.get(item.groupId);
-        g.items.push(item);
+        const g = groupsMap.get(gKey);
+        const pkgKey = `${String(item.name?.en || item.name?.ar || '').toLowerCase().trim()}::${item.sellIQD}`;
+        if (!g.seenPkgKeys.has(pkgKey)) {
+          g.seenPkgKeys.add(pkgKey);
+          g.items.push(item);
+        }
         if (!g.logoUrl && item.logoUrl) g.logoUrl = item.logoUrl;
         if (item.sellIQD < g.minIQD) {
           g.minIQD = item.sellIQD;
@@ -425,7 +514,7 @@ function renderContent() {
         const isSelected = g.groupId === activeGroupId;
         if (isSelected) selectedGroupInRow = g;
         const gTitle = g.groupTitle?.[currentLang] || g.groupTitle?.ar || g.groupId;
-        const logoHtml = getLogoHtml(g.groupId, gTitle, g.logoUrl);
+        const logoHtml = getLogoHtml(g.groupId, gTitle, g.logoUrl, currentTab);
 
         gridHtml += `
           <div class="app-tile ${isSelected ? 'selected' : ''}" onclick="toggleGroup('${g.groupId}')">
@@ -437,8 +526,8 @@ function renderContent() {
 
       if (selectedGroupInRow) {
         const gTitle = selectedGroupInRow.groupTitle?.[currentLang] || selectedGroupInRow.groupTitle?.ar || '';
-        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle, selectedGroupInRow.logoUrl);
-        const orderedItems = sortPackagesSequentially(selectedGroupInRow.items, selectedGroupInRow.groupId);
+        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle, selectedGroupInRow.logoUrl, currentTab);
+        const orderedItems = sortPackagesSequentially(selectedGroupInRow.items);
 
         gridHtml += `
           <div class="inline-drawer" id="activeDrawer">
@@ -615,8 +704,8 @@ async function initApp(forceRender = false) {
     });
     const data = await res.json();
     if (res.ok && data && data.user) {
-      const cleanedCatalog = cleanInvalidProducts(data.catalog);
-      const newCatalog = cleanedCatalog.length ? cleanedCatalog : storeData.catalog;
+      const normalized = normalizeCatalogItems(data.catalog);
+      const newCatalog = normalized.length ? normalized : storeData.catalog;
       const newOrders = Array.isArray(data.orders) ? data.orders : [];
       const catalogChanged = JSON.stringify(newCatalog) !== JSON.stringify(storeData.catalog);
       const ordersChanged = JSON.stringify(newOrders) !== JSON.stringify(storeData.orders);
