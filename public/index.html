@@ -11,10 +11,10 @@
   <style>
     :root {
       --bg-obsidian: #07080B;
-      --surface: rgba(18, 21, 29, 0.76);
-      --surface-elevated: rgba(25, 29, 40, 0.9);
+      --surface: rgba(18, 21, 29, 0.82);
+      --surface-elevated: rgba(25, 29, 40, 0.94);
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(212, 175, 55, 0.34);
+      --border-gold: rgba(212, 175, 55, 0.36);
       --gold-primary: #E6C775;
       --gold-bright: #F7E1A0;
       --gold-deep: #B5923E;
@@ -38,7 +38,7 @@
       min-height: 100vh;
       overflow-x: hidden;
       padding-bottom: 92px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .ambient-canvas {
@@ -87,7 +87,7 @@
       100% { transform: translate3d(50px, -45px, 0) scale(1.1); }
     }
 
-    /* Cinematic Intro */
+    /* Fast Cinematic Intro */
     #introSplash {
       position: fixed;
       inset: 0;
@@ -97,7 +97,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+      transition: opacity 0.4s ease, visibility 0.4s;
     }
     #introSplash.hide {
       opacity: 0;
@@ -106,27 +106,27 @@
     }
     .intro-emblem-wrap {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 96px;
+      height: 96px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .intro-ring-outer {
       position: absolute;
       inset: 0;
-      border-radius: 32px;
-      border: 1.5px solid rgba(230, 199, 117, 0.28);
-      box-shadow: 0 0 40px rgba(212, 175, 55, 0.18), inset 0 0 24px rgba(212, 175, 55, 0.1);
-      animation: ringSpin 6s linear infinite;
+      border-radius: 28px;
+      border: 1.5px solid rgba(230, 199, 117, 0.3);
+      box-shadow: 0 0 36px rgba(212, 175, 55, 0.2);
+      animation: ringSpin 5s linear infinite;
     }
     .intro-ring-inner {
       position: absolute;
-      inset: 9px;
-      border-radius: 24px;
-      background: linear-gradient(145deg, rgba(28, 32, 44, 0.9), rgba(10, 12, 17, 0.95));
-      border: 1px solid rgba(247, 225, 160, 0.35);
+      inset: 8px;
+      border-radius: 21px;
+      background: linear-gradient(145deg, rgba(28, 32, 44, 0.92), rgba(10, 12, 17, 0.96));
+      border: 1px solid rgba(247, 225, 160, 0.38);
     }
     @keyframes ringSpin {
       0% { transform: rotate(0deg); }
@@ -135,54 +135,25 @@
     .intro-svg {
       position: relative;
       z-index: 2;
-      width: 54px;
-      height: 54px;
+      width: 48px;
+      height: 48px;
     }
-    .intro-path {
-      stroke-dasharray: 220;
-      stroke-dashoffset: 220;
-      animation: drawMonogram 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes drawMonogram { to { stroke-dashoffset: 0; } }
     .intro-title {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: 5px;
       background: linear-gradient(135deg, #FFFFFF 15%, var(--gold-bright) 55%, var(--gold-deep) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: fadeUpIntro 0.65s ease 0.45s forwards;
     }
     .intro-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 3px;
       color: var(--gold-primary);
       text-transform: uppercase;
-      margin-top: 6px;
-      opacity: 0;
-      animation: fadeUpIntro 0.65s ease 0.65s forwards;
+      margin-top: 5px;
     }
-    .intro-loader {
-      width: 130px;
-      height: 2px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 24px;
-      opacity: 0;
-      animation: fadeUpIntro 0.5s ease 0.7s forwards;
-    }
-    .intro-loader-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
-      animation: loadBar 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
-    }
-    @keyframes fadeUpIntro { to { opacity: 1; transform: translateY(0); } }
-    @keyframes loadBar { to { width: 100%; } }
 
     .app-shell {
       position: relative;
@@ -197,7 +168,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding: 4px 2px;
     }
     .brand-group {
@@ -260,32 +231,18 @@
     .vault-card {
       position: relative;
       border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 16px;
-      background: linear-gradient(145deg, rgba(24, 28, 39, 0.88) 0%, rgba(11, 13, 19, 0.95) 100%);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      background: linear-gradient(145deg, rgba(24, 28, 39, 0.9) 0%, rgba(11, 13, 19, 0.96) 100%);
       border: 1px solid var(--border-gold);
       box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: hidden;
-    }
-    .vault-card::after {
-      content: '';
-      position: absolute;
-      top: 0; left: -120%;
-      width: 65%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(247, 225, 160, 0.08), transparent);
-      transform: skewX(-22deg);
-      animation: cardSheen 7s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes cardSheen {
-      0%, 65% { left: -120%; }
-      100% { left: 180%; }
     }
     .vault-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .vault-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
     .vault-status {
@@ -312,8 +269,8 @@
       align-items: flex-end;
       gap: 12px;
     }
-    .bal-iqd { font-size: 26px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
-    .bal-usdt { font-size: 13.5px; font-weight: 700; color: var(--gold-primary); margin-top: 4px; }
+    .bal-iqd { font-size: 25px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
+    .bal-usdt { font-size: 13px; font-weight: 700; color: var(--gold-primary); margin-top: 3px; }
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-primary) 55%, var(--gold-deep) 100%);
       color: #090A0D;
@@ -327,7 +284,7 @@
       white-space: nowrap;
     }
 
-    .search-box { margin-bottom: 14px; }
+    .search-box { margin-bottom: 12px; }
     .search-input {
       width: 100%;
       background: var(--surface);
@@ -335,7 +292,7 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-radius: 14px;
       font-size: 13.5px;
       outline: none;
@@ -347,11 +304,11 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: rgba(13, 15, 22, 0.85);
+      background: rgba(13, 15, 22, 0.88);
       border: 1px solid var(--border-subtle);
       padding: 5px;
       border-radius: 15px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       background: transparent;
@@ -369,73 +326,249 @@
       border: 1px solid var(--border-gold);
     }
 
-    .group-header-bar {
+    /* 3-Column Animated Icon Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .app-tile {
+      position: relative;
+      background: linear-gradient(160deg, rgba(22, 26, 36, 0.88) 0%, rgba(12, 14, 21, 0.94) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 13px 8px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .app-tile::before {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 220%;
+      height: 220%;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(230, 199, 117, 0.14) 20%, transparent 40%);
+      animation: tileAmbientSpin 8s linear infinite;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    @keyframes tileAmbientSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .app-tile:active {
+      transform: scale(0.95);
+    }
+
+    .app-tile.selected {
+      border-color: var(--gold-primary);
+      background: linear-gradient(160deg, rgba(34, 30, 22, 0.95) 0%, rgba(14, 15, 22, 0.98) 100%);
+      box-shadow: 0 10px 26px -8px rgba(212, 175, 55, 0.45), inset 0 0 16px rgba(230, 199, 117, 0.12);
+    }
+
+    .app-tile.selected::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--gold-deep));
+    }
+
+    .tile-logo-wrap {
+      position: relative;
+      z-index: 1;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 9px;
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.75);
+      animation: logoFloat 3.4s ease-in-out infinite;
+      overflow: hidden;
+    }
+
+    .app-tile:nth-child(3n+2) .tile-logo-wrap { animation-delay: 0.55s; }
+    .app-tile:nth-child(3n) .tile-logo-wrap { animation-delay: 1.1s; }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3.5px) scale(1.04); }
+    }
+
+    .tile-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .tile-logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tile-name {
+      position: relative;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 31px;
+      margin-bottom: 5px;
+    }
+
+    .tile-price {
+      position: relative;
+      z-index: 1;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      background: rgba(230, 199, 117, 0.1);
+      border: 1px solid rgba(230, 199, 117, 0.22);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* Inline Accordion Drawer Directly Under Selected Row */
+    .inline-drawer {
+      grid-column: 1 / -1;
+      background: linear-gradient(165deg, rgba(20, 24, 34, 0.96) 0%, rgba(10, 12, 18, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.9);
+      animation: drawerExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawerExpand {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .drawer-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(230, 199, 117, 0.08);
-      border: 1px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 10px 14px;
+      padding-bottom: 10px;
       margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 8px;
     }
-    .btn-back-group {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid var(--border-subtle);
-      color: var(--gold-bright);
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+
+    .drawer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
     }
-    .group-header-title {
-      font-size: 14px;
+
+    .drawer-mini-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .drawer-mini-logo svg, .drawer-mini-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .drawer-title {
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drawer-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .drawer-close-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .drawer-packages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .items-list { display: flex; flex-direction: column; gap: 10px; }
     .item-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(14, 17, 25, 0.92);
       border: 1px solid var(--border-subtle);
-      border-radius: 17px;
-      padding: 14px 16px;
+      border-radius: 14px;
+      padding: 11px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
-    .item-card.clickable { cursor: pointer; }
-    .item-card.clickable:hover { border-color: var(--border-gold); }
-    .item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .item-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       flex-shrink: 0;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      background: linear-gradient(145deg, rgba(30, 35, 48, 0.9), rgba(14, 17, 24, 0.95));
-      border: 1px solid var(--border-gold);
     }
-    .item-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
-    .item-meta { font-size: 11.5px; color: var(--text-muted); }
+    .item-icon svg, .item-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+    .item-meta { font-size: 11px; color: var(--text-muted); }
     .item-right { text-align: end; flex-shrink: 0; }
-    .price-iqd { font-size: 15px; font-weight: 800; color: #FFFFFF; }
-    .price-usdt { font-size: 11.5px; font-weight: 700; color: var(--gold-primary); margin-bottom: 7px; }
+    .price-iqd { font-size: 14px; font-weight: 800; color: #FFFFFF; }
+    .price-usdt { font-size: 11px; font-weight: 700; color: var(--gold-primary); margin-bottom: 5px; }
     .btn-buy-sm {
-      background: rgba(230, 199, 117, 0.12);
+      background: linear-gradient(135deg, rgba(247, 225, 160, 0.2), rgba(230, 199, 117, 0.12));
       color: var(--gold-bright);
       border: 1px solid var(--border-gold);
-      padding: 6px 15px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -498,7 +631,7 @@
 </head>
 <body>
 
-  <!-- Cinematic Intro -->
+  <!-- Fast Cinematic Intro -->
   <div id="introSplash">
     <div class="intro-emblem-wrap">
       <div class="intro-ring-outer"></div>
@@ -511,12 +644,11 @@
             <stop offset="100%" stop-color="#B5923E"/>
           </linearGradient>
         </defs>
-        <path class="intro-path" d="M10 48V18L22 33L34 18V48M41 20H55L45 48" stroke="url(#goldGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 48V18L22 33L34 18V48M41 20H55L45 48" stroke="url(#goldGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
     <div class="intro-title">M7 VAULT</div>
     <div class="intro-sub">DIGITAL CONCIERGE</div>
-    <div class="intro-loader"><div class="intro-loader-bar"></div></div>
   </div>
 
   <div class="ambient-canvas">
@@ -570,7 +702,7 @@
       <button class="tab-btn" id="tab-orders" onclick="switchTab('orders')" data-i18n="tabOrders">طلباتي</button>
     </nav>
 
-    <main id="contentArea" class="items-list"></main>
+    <main id="contentArea"></main>
   </div>
 
   <!-- Order Modal -->
@@ -606,22 +738,5 @@
   </div>
 
   <script src="/app.js"></script>
-  <script>
-    (function () {
-      try {
-        if (window.Telegram && window.Telegram.WebApp) {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
-        }
-      } catch (e) {}
-
-      setTimeout(function () {
-        var splash = document.getElementById('introSplash');
-        if (splash && !splash.classList.contains('hide')) {
-          splash.classList.add('hide');
-        }
-      }, 1950);
-    })();
-  </script>
 </body>
 </html>
