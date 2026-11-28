@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V4';
+const CACHE_KEY = 'M7_VAULT_CACHE_V5';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -55,8 +55,6 @@ const CARD_POPULARITY = {
 
 const DEFAULT_CATALOG = [
   { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پەبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 1896, sellUSD: 1.12, needsPlayerId: true },
-  { id: 'game___pubgm___325 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 325 UC', ku: 'شەحنا پەبجی 325 UC', en: 'PUBG Mobile 325 UC' }, sellIQD: 8050, sellUSD: 4.74, needsPlayerId: true },
-  { id: 'game___pubgm___660 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 660 UC', ku: 'شەحنا پەبجی 660 UC', en: 'PUBG Mobile 660 UC' }, sellIQD: 15700, sellUSD: 9.24, needsPlayerId: true },
   { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 1930, sellUSD: 1.14, needsPlayerId: true },
   { id: 'game___8ball___20000 Coins', orderKind: 'game', category: 'games', groupId: '8ball', groupTitle: { ar: 'كوينز 8 بول بول', ku: 'کۆینێن بلیارد 8 Ball', en: '8 Ball Pool' }, name: { ar: 'كوينز 8 بول بول 20,000 Coins', ku: 'کۆینێن بلیارد 20,000 Coins', en: '8 Ball Pool 20,000 Coins' }, sellIQD: 1850, sellUSD: 1.09, needsPlayerId: true },
   { id: 'game___deltaforce___60 Coins', orderKind: 'game', category: 'games', groupId: 'deltaforce', groupTitle: { ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' }, name: { ar: 'كوينز دلتا فورس 60 Coins', ku: 'کۆینێن دێلتا فۆرس 60 Coins', en: 'Delta Force 60 Coins' }, sellIQD: 1890, sellUSD: 1.11, needsPlayerId: true },
@@ -88,7 +86,7 @@ try {
   }
 } catch (_) {}
 
-// ئایکۆنێن جدید و دوماهیک ئاپدەیت بۆ هەموو یاری و کارتان
+// لۆگۆیێن یەدەگ بتنێ بۆ وان بەرهەمان یێن د سێرڤەری دا وێنە نەبیت
 const BRAND_SVGS = {
   pubgm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_pubg26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="55%" stop-color="#D97706"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_pubg26)"/><path d="M17 25C17 16 23.5 11 32 11C40.5 11 47 16 47 25V37H17V25Z" fill="#0F172A" stroke="#FEF08A" stroke-width="2.5"/><rect x="20" y="24" width="24" height="7.5" rx="2" fill="#FACC15"/><path d="M23 37V41H41V37" stroke="#FEF08A" stroke-width="2.2"/><text x="32" y="54" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="900" font-family="sans-serif">PUBG</text></svg>`,
   pubgm_voucher: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ucv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0F172A"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#FACC15" stroke-width="2.5"/><circle cx="32" cy="27" r="14" fill="url(#g_ucv)"/><text x="32" y="32" text-anchor="middle" fill="#090D16" font-size="13" font-weight="900" font-family="sans-serif">UC</text><text x="32" y="53" text-anchor="middle" fill="#FDE047" font-size="8.5" font-weight="900" font-family="sans-serif">VOUCHER</text></svg>`,
@@ -114,8 +112,6 @@ const BRAND_SVGS = {
   goldenspatula: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0369A1"/><circle cx="32" cy="24" r="10" fill="#FACC15"/><rect x="29" y="32" width="6" height="18" rx="3" fill="#FACC15"/></svg>`,
   revelation: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_rev26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_rev26)"/><path d="M15 36C21 24 28 19 32 14C36 19 43 24 49 36C41 33 36 34 32 42C28 34 23 33 15 36Z" fill="#FDE047"/></svg>`,
   eggyparty: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FACC15"/><ellipse cx="32" cy="33" rx="18" ry="21" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/><circle cx="26" cy="31" r="2.8" fill="#18181B"/><circle cx="38" cy="31" r="2.8" fill="#18181B"/><path d="M29 37Q32 40 35 37" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
-
-  // Digital Cards Official Icons
   gplay: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#111827"/><polygon points="20,14 49,32 20,50" fill="#10B981"/><polygon points="20,14 38,32 20,32" fill="#38BDF8"/><polygon points="20,32 38,32 20,50" fill="#F59E0B"/><polygon points="38,32 49,32 20,50" fill="#EF4444"/></svg>`,
   apple: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_apl26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_apl26)"/><path d="M39 33C39 28 43 26 43 26C41 23 37 22 35 22C32 22 30 24 28 24C26 24 24 22 21 22C17 22 14 26 14 32C14 39 19 47 23 47C25 47 26 45 29 45C32 45 33 47 35 47C39 47 43 40 44 37C41 36 39 35 39 33ZM33 19C35 17 35 14 35 13C32 13 30 15 29 17C28 19 28 21 28 22C30 22 32 21 33 19Z" fill="#F9FAFB" transform="translate(3,1)"/></svg>`,
   psn: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00439C"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">PS</text></svg>`,
@@ -152,17 +148,14 @@ function getFallbackMonogramSvg(title, seedStr) {
   return `<svg viewBox="0 0 64 64"><defs><linearGradient id="gm_${Math.abs(hash)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gm_${Math.abs(hash)})"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="21" font-weight="900" font-family="sans-serif">${initials}</text></svg>`;
 }
 
+// ل دەستپێکێ وێنەیێ ڕاستەقینە یێ سێرڤەری دئینیت و بتنێ ئەگەر نەبیت لۆگۆیێ یەدەگ ددانیت
 function getLogoHtml(groupId, title, logoUrl) {
-  // ئەگەر براندەکێ بەرنیاس بیت، ئێکسەر لۆگۆیێ وی یێ جدید و ڕاستەقینە دئینیت
-  if (BRAND_SVGS[groupId]) {
-    return BRAND_SVGS[groupId];
-  }
-  const customSvg = getFallbackMonogramSvg(title, groupId);
+  const fallbackSvg = BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
   if (logoUrl && /^https?:\/\//i.test(logoUrl)) {
     const safeUrl = logoUrl.replace(/"/g, '&quot;');
-    return `<img src="${safeUrl}" alt="" loading="lazy" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(customSvg)}')" />`;
+    return `<img src="${safeUrl}" alt="" decoding="async" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackSvg)}')" />`;
   }
-  return customSvg;
+  return fallbackSvg;
 }
 
 // ڕێکخستنا پاکێجان ب تەسەلسل (UC و دراڤێ سەرەکی ل دەستپێکێ ژ بچیک بۆ مەزن)
