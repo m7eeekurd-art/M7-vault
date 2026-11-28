@@ -18,7 +18,10 @@ const PROFIT_IQD = 400; // قازانجێ جێگیرێ 400 دینار ل سەر 
 let cachedDb = null;
 async function connectDB() {
   if (cachedDb && mongoose.connection.readyState === 1) return cachedDb;
-  cachedDb = await mongoose.connect(MONGODB_URI, { maxPoolSize: 5 });
+  cachedDb = await mongoose.connect(MONGODB_URI, {
+    maxPoolSize: 5,
+    serverSelectionTimeoutMS: 5000
+  });
   return cachedDb;
 }
 
@@ -294,16 +297,16 @@ async function getLiveCatalog() {
 app.post('/api/init', async (req, res) => {
   try {
     await connectDB();
-    const { tgId, name, username } = req.body;
-    if (!tgId) return res.status(400).json({ error: 'Missing tgId' });
+    const { tgId, name, username } = req.body || {};
+    const safeTgId = String(tgId || 'guest');
 
-    let user = await User.findOne({ tgId: String(tgId) });
+    let user = await User.findOne({ tgId: safeTgId });
     if (!user) {
-      user = await User.create({ tgId: String(tgId), name: name || 'User', username: username || '' });
+      user = await User.create({ tgId: safeTgId, name: name || 'User', username: username || '' });
     }
 
     const catalog = await getLiveCatalog();
-    const orders = await Order.find({ tgId: String(tgId) }).sort({ createdAt: -1 }).limit(20);
+    const orders = await Order.find({ tgId: safeTgId }).sort({ createdAt: -1 }).limit(20);
     res.json({ user, catalog, orders, rate: IQD_RATE });
   } catch (err) {
     res.status(500).json({ error: err.message });
