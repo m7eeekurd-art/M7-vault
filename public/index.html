@@ -35,151 +35,71 @@
       overflow-x: hidden;
     }
 
-    /* ئینتڕۆیا ڕاقی یا Motion Graphics / Bento / After Effects — خەفیف و بێ گلێچ */
+    /* ئینتڕۆیا سڤک و بێ گلێچ (GPU Accelerated) */
     #m7Intro {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #060911;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      pointer-events: none;
-      will-change: opacity, transform;
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #m7Intro.hide {
-      opacity: 0;
-      transform: scale(1.05);
-    }
-
-    .m7-grid-bg {
-      position: absolute;
-      inset: -20%;
-      background-image:
-        linear-gradient(to right, rgba(245, 196, 81, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(245, 196, 81, 0.055) 1px, transparent 1px);
-      background-size: 36px 36px;
-      will-change: transform, opacity;
-      animation: m7GridDrift 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .m7-ambient-glow {
-      position: absolute;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(245, 196, 81, 0.22) 0%, rgba(245, 196, 81, 0) 70%);
-      will-change: transform, opacity;
-      animation: m7GlowPulse 1.3s ease-out forwards;
-    }
-
-    .m7-stage {
-      position: relative;
-      z-index: 2;
+      background: radial-gradient(circle at 50% 42%, #172033 0%, #070A11 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 12px;
+      pointer-events: none;
+      will-change: opacity, transform;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .m7-bento-frame {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      border-radius: 24px;
-      background: linear-gradient(155deg, rgba(23, 32, 51, 0.95), rgba(9, 13, 22, 0.98));
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    #m7Intro.hide {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    .intro-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.2), rgba(217, 155, 38, 0.04));
+      border: 1.5px solid rgba(245, 196, 81, 0.55);
       display: grid;
       place-items: center;
-      overflow: hidden;
-      will-change: transform, opacity;
-      animation: m7FrameIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .m7-shimmer-line {
-      position: absolute;
-      top: -20%;
-      left: -130%;
-      width: 65%;
-      height: 140%;
-      background: linear-gradient(90deg, transparent, rgba(245, 196, 81, 0.38), transparent);
-      transform: skewX(-24deg);
-      will-change: transform;
-      animation: m7Sweep 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
-    }
-
-    .m7-mark {
-      position: relative;
-      z-index: 2;
-      font-size: 30px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: -1px;
-      background: linear-gradient(180deg, #FFF3C4 0%, var(--gold) 55%, var(--gold-dark) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .m7-corner-tag {
-      position: absolute;
-      bottom: 7px;
-      font-size: 7.5px;
-      font-weight: 800;
-      letter-spacing: 1.6px;
-      color: rgba(245, 196, 81, 0.72);
-    }
-
-    .m7-wordmark-wrap {
-      overflow: hidden;
-      padding: 2px 6px;
-    }
-
-    .m7-wordmark {
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: 3.5px;
-      color: #F8FAFC;
-      will-change: transform, opacity;
-      animation: m7TextMask 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-    }
-
-    .m7-subline {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 2.6px;
       color: var(--gold);
-      text-transform: uppercase;
-      will-change: transform, opacity;
-      animation: m7SubFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+      box-shadow: 0 12px 32px rgba(245, 196, 81, 0.16);
+      animation: emblemPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    @keyframes m7GridDrift {
-      0% { opacity: 0; transform: scale(1.08); }
-      45% { opacity: 1; }
-      100% { opacity: 0.75; transform: scale(1); }
+    .intro-title {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #FFF;
+      animation: textRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes m7GlowPulse {
-      0% { opacity: 0; transform: scale(0.7); }
-      55% { opacity: 1; transform: scale(1.08); }
-      100% { opacity: 0.65; transform: scale(1); }
+    .intro-bar {
+      width: 110px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
     }
-    @keyframes m7FrameIn {
-      0% { opacity: 0; transform: scale(0.76) translateY(14px); }
+    .intro-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+      transform-origin: left;
+      animation: barFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes emblemPop {
+      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    @keyframes m7Sweep {
-      0% { transform: translateX(0) skewX(-24deg); }
-      100% { transform: translateX(340%) skewX(-24deg); }
-    }
-    @keyframes m7TextMask {
-      0% { opacity: 0; transform: translateY(110%); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes m7SubFade {
+    @keyframes textRise {
       0% { opacity: 0; transform: translateY(6px); }
       100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes barFill {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
     }
 
     .topbar {
@@ -315,6 +235,7 @@
       border: 1px solid rgba(245, 196, 81, 0.25);
     }
 
+    /* 3-Column App Store Grid */
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -377,6 +298,7 @@
       border-radius: 999px;
     }
 
+    /* Inline Expandable Drawer */
     .inline-drawer {
       grid-column: 1 / -1;
       background: #121A2B;
@@ -418,6 +340,7 @@
       cursor: pointer;
     }
 
+    /* تابێن ناڤخۆیی (UC / Prime Plus / هتد) */
     .sub-tabs-bar {
       display: flex;
       align-items: center;
@@ -491,6 +414,7 @@
       cursor: pointer;
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -564,21 +488,11 @@
 </head>
 <body>
 
-  <!-- ئینتڕۆیا ڕاقی یا M7 VAULT (Motion Graphics / Bento Style) -->
+  <!-- ئینتڕۆیا M7 VAULT -->
   <div id="m7Intro">
-    <div class="m7-grid-bg"></div>
-    <div class="m7-ambient-glow"></div>
-    <div class="m7-stage">
-      <div class="m7-bento-frame">
-        <div class="m7-shimmer-line"></div>
-        <div class="m7-mark">M7</div>
-        <div class="m7-corner-tag">VAULT</div>
-      </div>
-      <div class="m7-wordmark-wrap">
-        <div class="m7-wordmark">M7 VAULT</div>
-      </div>
-      <div class="m7-subline">INSTANT DIGITAL SUITE</div>
-    </div>
+    <div class="intro-emblem">M7</div>
+    <div class="intro-title">M7 VAULT</div>
+    <div class="intro-bar"><div class="intro-bar-fill"></div></div>
   </div>
 
   <div class="topbar">
