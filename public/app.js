@@ -141,10 +141,18 @@ function setLang(lang) {
 }
 
 function updateWalletUI() {
-  const balUsd = Number(storeData.user.balance || 0);
-  const balIqd = Math.round(balUsd * storeData.rate);
+  const balUsd = Number(storeData?.user?.balance || 0);
+  const rate = Number(storeData?.rate || 1700);
+  const balIqd = Math.round(balUsd * rate);
   document.getElementById('balIqd').textContent = `${balIqd.toLocaleString()} د.ع`;
-  document.getElementById('balUsd').textContent = `${balUsd.toFixed(2)} USDT`; }  function switchTab(tab) { currentTab = tab; activeGroupId = null; ['games', 'cards', 'orders'].forEach(t => { document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  document.getElementById('balUsd').textContent = `${balUsd.toFixed(2)} USDT`;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  activeGroupId = null;
+  ['games', 'cards', 'orders'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
   });
   renderContent();
 }
@@ -170,7 +178,6 @@ function renderContent() {
       .filter(x => x.category === currentTab)
       .sort((a, b) => a.sellIQD - b.sellIQD);
 
-    // ئەگەر بکارهێنەر لێگەڕیان کربیت یان د ناڤ گروپەکێ دیارکری دا بیت، هەموو پاکێجێن وێ ژ ئەرزانترین بۆ گرانترین نیشا ددەت
     if (q || activeGroupId) {
       const filtered = catItems.filter(x => {
         if (activeGroupId && !q) return x.groupId === activeGroupId;
@@ -186,7 +193,7 @@ function renderContent() {
         const gTitle = sample ? (sample.groupTitle[currentLang] || sample.groupTitle.ar) : '';
         area.innerHTML += `
           <div class="group-header-bar">
-            <span class="group-header-title">${sample?.icon \vert{}\vert{} ''}${gTitle}</span>
+            <span class="group-header-title">${sample?.icon || ''} ${gTitle}</span>
             <button class="btn-back-group" onclick="closeGroup()">${dict.backBtn}</button>
           </div>`;
       }
@@ -218,7 +225,6 @@ function renderContent() {
       return;
     }
 
-    // نیشاندانا گروپێن یاری یان کارتان ژ ئەرزانترین بۆ گرانترین
     const groupsMap = new Map();
     catItems.forEach(item => {
       if (!groupsMap.has(item.groupId)) {
@@ -254,7 +260,7 @@ function renderContent() {
             <div class="item-icon">${g.icon}</div>
             <div>
               <div class="item-title">${gTitle}</div>
-              <div class="item-meta">${g.count}${dict.packagesAvailable} • ${dict.startsFrom}${g.minIQD.toLocaleString()} د.ع</div>
+              <div class="item-meta">${g.count} ${dict.packagesAvailable} • ${dict.startsFrom} ${g.minIQD.toLocaleString()} د.ع</div>
             </div>
           </div>
           <div class="item-right">
@@ -265,7 +271,7 @@ function renderContent() {
         </div>`;
     });
   } else if (currentTab === 'orders') {
-    if (!storeData.orders.length) {
+    if (!storeData.orders || !storeData.orders.length) {
       area.innerHTML = `<div class="item-card"><div class="item-meta">${dict.emptyOrders}</div></div>`;
       return;
     }
@@ -353,7 +359,10 @@ function updateTopupInfo() {
   if (val > 0) {
     if (method === 'USDT') {
       const iqd = Math.round(val * storeData.rate);
-      baseInfo += `<br>= <b>${iqd.toLocaleString()} د.ع</b>`; } else { const usd = (val / storeData.rate).toFixed(2); baseInfo += `<br>= <b>${usd} USDT</b>`;
+      baseInfo += `<br>= <b>${iqd.toLocaleString()} د.ع</b>`;
+    } else {
+      const usd = (val / storeData.rate).toFixed(2);
+      baseInfo += `<br>= <b>${usd} USDT</b>`;
     }
   }
   document.getElementById('paymentDetailsBox').innerHTML = baseInfo;
@@ -383,13 +392,29 @@ function closeModals() {
 }
 
 async function initApp() {
-  const tgUser = tg?.initDataUnsafe?.user || { id: 'demo_user_1', first_name: 'Guest' };
-  const res = await fetch('/api/init', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tgId: String(tgUser.id), name: tgUser.first_name, username: tgUser.username || '' })
-  });
-  storeData = await res.json();
+  try {
+    const tgUser = tg?.initDataUnsafe?.user || { id: 'demo_user_1', first_name: 'Guest' };
+    const res = await fetch('/api/init', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tgId: String(tgUser.id),
+        name: tgUser.first_name,
+        username: tgUser.username || ''
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data && data.user) {
+      storeData = {
+        user: data.user || { balance: 0 },
+        catalog: Array.isArray(data.catalog) ? data.catalog : [],
+        orders: Array.isArray(data.orders) ? data.orders : [],
+        rate: data.rate || 1700
+      };
+    }
+  } catch (e) {
+    console.error('Init error:', e);
+  }
   updateWalletUI();
   renderContent();
 }
