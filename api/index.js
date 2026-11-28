@@ -97,46 +97,67 @@ function isUnavailable(obj) {
   return false;
 }
 
+function parsePrice(val) {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  if (!val) return 0;
+  const cleaned = String(val).replace(/[^0-9.]/g, '');
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function normalizeImageUrl(obj) {
+  const raw = obj?.image_url || obj?.image || obj?.icon_url || obj?.icon || obj?.logo_url || obj?.logo || obj?.thumbnail || obj?.cover || obj?.img || '';
+  if (!raw) return '';
+  const str = String(raw).trim();
+  if (/^https?:\/\//i.test(str)) return str;
+  if (str.startsWith('/')) return `https://api.g2bulk.com${str}`;
+  return '';
+}
+
 const BRAND_MAP = [
-  { key: 'pubg mobile', groupKey: 'pubgm', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
-  { key: 'pubg', groupKey: 'pubgm', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
-  { key: 'free fire', groupKey: 'freefire', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
-  { key: 'freefire', groupKey: 'freefire', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
-  { key: 'mobile legends', groupKey: 'mlbb', ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' },
-  { key: 'call of duty', groupKey: 'codm', ar: 'نقاط كول أوف ديوتي', ku: 'پۆینتێن کۆڵ ئۆف دیوتی', en: 'Call of Duty' },
-  { key: 'valorant', groupKey: 'valorant', ar: 'نقاط فالورانت', ku: 'پۆینتێن ڤالۆرانت', en: 'Valorant' },
-  { key: 'genshin', groupKey: 'genshin', ar: 'كريستال غينشن إمباكت', ku: 'کریستالێن گێنشین ئیمپاکت', en: 'Genshin Impact' },
-  { key: 'honor of kings', groupKey: 'hok', ar: 'توكنز أونر أوف كينغز', ku: 'تۆکنێن ئۆنەر ئۆف کینگز', en: 'Honor of Kings' },
-  { key: 'farlight', groupKey: 'farlight', ar: 'جواهر فارلايت 84', ku: 'گەوهەرێن فارلایت 84', en: 'Farlight 84' },
-  { key: 'magic chess', groupKey: 'magicchess', ar: 'ماجيك تشيس', ku: 'ماجیک چێس', en: 'Magic Chess' },
-  { key: 'clash of clans', groupKey: 'coc', ar: 'جواهر كلاش أوف كلانس', ku: 'گەوهەرێن کلاش ئۆف کلانس', en: 'Clash of Clans' },
-  { key: 'clash royale', groupKey: 'clashroyale', ar: 'جواهر كلاش رويال', ku: 'گەوهەرێن کلاش ڕۆیاڵ', en: 'Clash Royale' },
-  { key: 'brawl stars', groupKey: 'brawlstars', ar: 'جواهر براول ستارز', ku: 'گەوهەرێن براوڵ ستارز', en: 'Brawl Stars' },
-  { key: '8 ball pool', groupKey: '8ball', ar: 'كوينز 8 بول بول', ku: 'کۆینێن 8 بۆڵ پووڵ', en: '8 Ball Pool' },
-  { key: 'ea sports fc', groupKey: 'eafc', ar: 'نقاط فيفا FC', ku: 'پۆینتێن فیفا FC', en: 'EA Sports FC' },
-  { key: 'fifa', groupKey: 'eafc', ar: 'نقاط فيفا', ku: 'پۆینتێن فیفا', en: 'FIFA' },
-  { key: 'efootball', groupKey: 'efootball', ar: 'كوينز إي فوتبول', ku: 'کۆینێن ئی فووتبۆڵ', en: 'eFootball' },
-  { key: 'blood strike', groupKey: 'bloodstrike', ar: 'ذهب بلود سترايك', ku: 'زێڕێ بلود سترایک', en: 'Blood Strike' },
-  { key: 'arena breakout', groupKey: 'arenabreakout', ar: 'سندات أرينا بريك أوت', ku: 'بۆندێن ئارینا برەیک ئاوت', en: 'Arena Breakout' },
-  { key: 'delta force', groupKey: 'deltaforce', ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' },
-  { key: 'wild rift', groupKey: 'wildrift', ar: 'وايلد كورز ليج أوف ليجندز', ku: 'وایلد کۆرز', en: 'Wild Rift' },
-  { key: 'league of legends', groupKey: 'lol', ar: 'نقاط ليج أوف ليجندز', ku: 'پۆینتێن لیگ ئۆف لێجێندز', en: 'League of Legends' },
-  { key: 'google play', groupKey: 'gplay', ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' },
-  { key: 'playstation', groupKey: 'psn', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' },
-  { key: 'psn', groupKey: 'psn', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' },
-  { key: 'steam', groupKey: 'steam', ar: 'بطاقات ستيم', ku: 'کارتێن ستیم', en: 'Steam' },
-  { key: 'apple', groupKey: 'apple', ar: 'بطاقات آبل آيتونز', ku: 'کارتێن ئەپڵ ئایتونز', en: 'Apple iTunes' },
-  { key: 'itunes', groupKey: 'apple', ar: 'بطاقات آيتونز', ku: 'کارتێن ئایتونز', en: 'Apple iTunes' },
-  { key: 'razer gold', groupKey: 'razer', ar: 'بطاقات ريزر جولد', ku: 'کارتێن ڕەیزەر گۆڵد', en: 'Razer Gold' },
-  { key: 'roblox', groupKey: 'roblox', ar: 'بطاقات روبلوكس', ku: 'کارتێن ڕۆبلۆکس', en: 'Roblox' },
-  { key: 'xbox', groupKey: 'xbox', ar: 'بطاقات إكس بوكس', ku: 'کارتێن ئێکس بۆکس', en: 'Xbox' },
-  { key: 'nintendo', groupKey: 'nintendo', ar: 'بطاقات نينتندو', ku: 'کارتێن نینتێندۆ', en: 'Nintendo' },
-  { key: 'netflix', groupKey: 'netflix', ar: 'بطاقات نتفليكس', ku: 'کارتێن نێتفلیکس', en: 'Netflix' },
-  { key: 'spotify', groupKey: 'spotify', ar: 'بطاقات سبوتيفاي', ku: 'کارتێن سپۆتیفای', en: 'Spotify' },
-  { key: 'discord', groupKey: 'discord', ar: 'ديسكورد نيترو', ku: 'دیسکۆرد نایترۆ', en: 'Discord' }
+  { key: 'pubg mobile', groupKey: 'pubgm', cat: 'games', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
+  { key: 'pubg', groupKey: 'pubgm', cat: 'games', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
+  { key: 'free fire', groupKey: 'freefire', cat: 'games', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
+  { key: 'freefire', groupKey: 'freefire', cat: 'games', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
+  { key: 'mobile legends', groupKey: 'mlbb', cat: 'games', ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' },
+  { key: 'call of duty', groupKey: 'codm', cat: 'games', ar: 'نقاط كول أوف ديوتي', ku: 'پۆینتێن کۆڵ ئۆف دیوتی', en: 'Call of Duty' },
+  { key: 'valorant', groupKey: 'valorant', cat: 'games', ar: 'نقاط فالورانت', ku: 'پۆینتێن ڤالۆرانت', en: 'Valorant' },
+  { key: 'genshin', groupKey: 'genshin', cat: 'games', ar: 'كريستال غينشن إمباكت', ku: 'کریستالێن گێنشین ئیمپاکت', en: 'Genshin Impact' },
+  { key: 'honor of kings', groupKey: 'hok', cat: 'games', ar: 'توكنز أونر أوف كينغز', ku: 'تۆکنێن ئۆنەر ئۆف کینگز', en: 'Honor of Kings' },
+  { key: 'farlight', groupKey: 'farlight', cat: 'games', ar: 'جواهر فارلايت 84', ku: 'گەوهەرێن فارلایت 84', en: 'Farlight 84' },
+  { key: 'magic chess', groupKey: 'magicchess', cat: 'games', ar: 'ماجيك تشيس', ku: 'ماجیک چێس', en: 'Magic Chess' },
+  { key: 'nikke', groupKey: 'nikke', cat: 'games', ar: 'جواهر نيكي NIKKE', ku: 'گەوهەرێن نیکی NIKKE', en: 'GOV: Nikke' },
+  { key: 'revelation', groupKey: 'revelation', cat: 'games', ar: 'ريفيليشن إنفينيت', ku: 'ڕیڤێلەیشن ئینفینیت', en: 'Revelation: Infinite' },
+  { key: 'eggy party', groupKey: 'eggyparty', cat: 'games', ar: 'كوينز إيغي بارتي', ku: 'کۆینێن ئێگی پارتی', en: 'Eggy Party' },
+  { key: 'clash of clans', groupKey: 'coc', cat: 'games', ar: 'جواهر كلاش أوف كلانس', ku: 'گەوهەرێن کلاش ئۆف کلانس', en: 'Clash of Clans' },
+  { key: 'clash royale', groupKey: 'clashroyale', cat: 'games', ar: 'جواهر كلاش رويال', ku: 'گەوهەرێن کلاش ڕۆیاڵ', en: 'Clash Royale' },
+  { key: 'brawl stars', groupKey: 'brawlstars', cat: 'games', ar: 'جواهر براول ستارز', ku: 'گەوهەرێن براوڵ ستارز', en: 'Brawl Stars' },
+  { key: '8 ball pool', groupKey: '8ball', cat: 'games', ar: 'كوينز 8 بول بول', ku: 'کۆینێن 8 بۆڵ پووڵ', en: '8 Ball Pool' },
+  { key: 'ea sports fc', groupKey: 'eafc', cat: 'games', ar: 'نقاط فيفا FC', ku: 'پۆینتێن فیفا FC', en: 'EA Sports FC' },
+  { key: 'fifa', groupKey: 'eafc', cat: 'games', ar: 'نقاط فيفا', ku: 'پۆینتێن فیفا', en: 'FIFA' },
+  { key: 'efootball', groupKey: 'efootball', cat: 'games', ar: 'كوينز إي فوتبول', ku: 'کۆینێن ئی فووتبۆڵ', en: 'eFootball' },
+  { key: 'blood strike', groupKey: 'bloodstrike', cat: 'games', ar: 'ذهب بلود سترايك', ku: 'زێڕێ بلود سترایک', en: 'Blood Strike' },
+  { key: 'arena breakout', groupKey: 'arenabreakout', cat: 'games', ar: 'سندات أرينا بريك أوت', ku: 'بۆندێن ئارینا برەیک ئاوت', en: 'Arena Breakout' },
+  { key: 'delta force', groupKey: 'deltaforce', cat: 'games', ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' },
+  { key: 'wild rift', groupKey: 'wildrift', cat: 'games', ar: 'وايلد كورز', ku: 'وایلد کۆرز', en: 'Wild Rift' },
+  { key: 'league of legends', groupKey: 'lol', cat: 'games', ar: 'نقاط ليج أوف ليجندز', ku: 'پۆینتێن لیگ ئۆف لێجێندز', en: 'League of Legends' },
+  { key: 'google play', groupKey: 'gplay', cat: 'cards', ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' },
+  { key: 'playstation', groupKey: 'psn', cat: 'cards', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' },
+  { key: 'psn', groupKey: 'psn', cat: 'cards', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' },
+  { key: 'steam', groupKey: 'steam', cat: 'cards', ar: 'بطاقات ستيم', ku: 'کارتێن ستیم', en: 'Steam' },
+  { key: 'apple', groupKey: 'apple', cat: 'cards', ar: 'بطاقات آبل آيتونز', ku: 'کارتێن ئەپڵ ئایتونز', en: 'Apple iTunes' },
+  { key: 'itunes', groupKey: 'apple', cat: 'cards', ar: 'بطاقات آيتونز', ku: 'کارتێن ئایتونز', en: 'Apple iTunes' },
+  { key: 'razer gold', groupKey: 'razer', cat: 'cards', ar: 'بطاقات ريزر جولد', ku: 'کارتێن ڕەیزەر گۆڵد', en: 'Razer Gold' },
+  { key: 'roblox', groupKey: 'roblox', cat: 'cards', ar: 'بطاقات روبلوكس', ku: 'کارتێن ڕۆبلۆکس', en: 'Roblox' },
+  { key: 'xbox', groupKey: 'xbox', cat: 'cards', ar: 'بطاقات إكس بوكس', ku: 'کارتێن ئێکس بۆکس', en: 'Xbox' },
+  { key: 'nintendo', groupKey: 'nintendo', cat: 'cards', ar: 'بطاقات نينتندو', ku: 'کارتێن نینتێندۆ', en: 'Nintendo' },
+  { key: 'netflix', groupKey: 'netflix', cat: 'cards', ar: 'بطاقات نتفليكس', ku: 'کارتێن نێتفلیکس', en: 'Netflix' },
+  { key: 'spotify', groupKey: 'spotify', cat: 'cards', ar: 'بطاقات سبوتيفاي', ku: 'کارتێن سپۆتیفای', en: 'Spotify' },
+  { key: 'discord', groupKey: 'discord', cat: 'cards', ar: 'ديسكورد نيترو', ku: 'دیسکۆرد نایترۆ', en: 'Discord' },
+  { key: 'amazon', groupKey: 'amazon', cat: 'cards', ar: 'بطاقات أمازون', ku: 'کارتێن ئامازۆن', en: 'Amazon' }
 ];
 
-function classifyAndTranslate(baseName, packageSuffix, fallbackGroup) {
+function classifyAndTranslate(baseName, packageSuffix, fallbackGroup, defaultCategory) {
   const cleanBase = String(baseName || '').trim();
   const cleanPkg = String(packageSuffix || '').trim();
   const fullClean = cleanPkg ? `${cleanBase} ${cleanPkg}` : cleanBase;
@@ -150,6 +171,7 @@ function classifyAndTranslate(baseName, packageSuffix, fallbackGroup) {
       const suffixText = tail ? ` ${tail}` : '';
       return {
         groupId: b.groupKey,
+        category: b.cat || defaultCategory,
         groupTitle: { ar: b.ar, ku: b.ku, en: b.en },
         itemTitle: {
           ar: `${b.ar}${suffixText}`,
@@ -163,6 +185,7 @@ function classifyAndTranslate(baseName, packageSuffix, fallbackGroup) {
   const baseGroup = String(fallbackGroup || cleanBase.toLowerCase().replace(/[^a-z0-9]+/g, '_'));
   return {
     groupId: baseGroup,
+    category: defaultCategory,
     groupTitle: { ar: cleanBase, ku: cleanBase, en: cleanBase },
     itemTitle: { ar: fullClean, ku: fullClean, en: fullClean }
   };
@@ -171,88 +194,50 @@ function classifyAndTranslate(baseName, packageSuffix, fallbackGroup) {
 let memoryCatalog = { time: 0, items: [] };
 let refreshPromise = null;
 
+async function fetchInBatches(items, batchSize, fn) {
+  const results = [];
+  for (let i = 0; i < items.length; i += batchSize) {
+    const chunk = items.slice(i, i + batchSize);
+    const settled = await Promise.allSettled(chunk.map(fn));
+    results.push(...settled);
+  }
+  return results;
+}
+
 async function fetchSupplierCatalog() {
   const headers = G2BULK_API_KEY ? { 'X-API-Key': G2BULK_API_KEY } : {};
   const allItems = [];
 
+  // ١. ئینانا هەموو کارت و ڤاوچەران ژ /products
   try {
-    const gamesRes = await fetch(`${SUPPLIER_BASE}/games`, {
-      headers,
-      signal: AbortSignal.timeout(4000)
-    });
-    const gamesData = await gamesRes.json();
-
-    if (gamesRes.ok && Array.isArray(gamesData.games)) {
-      const validGames = gamesData.games.filter(
-        g => !isBlockedProduct(g.name) && !isBlockedProduct(g.code) && !isUnavailable(g)
-      );
-
-      const catResults = await Promise.allSettled(
-        validGames.map(async g => {
-          const cRes = await fetch(`${SUPPLIER_BASE}/games/${encodeURIComponent(g.code)}/catalogue`, {
-            headers,
-            signal: AbortSignal.timeout(3500)
-          });
-          const cData = await cRes.json();
-          return { game: g, catalogues: cData?.catalogues || [] };
-        })
-      );
-
-      for (const r of catResults) {
-        if (r.status !== 'fulfilled') continue;
-        const { game, catalogues } = r.value;
-        const logoUrl = game.image || game.icon || game.logo || game.thumbnail || '';
-
-        for (const c of catalogues) {
-          if (isUnavailable(c) || isBlockedProduct(c.name)) continue;
-          const baseCost = Number(c.amount);
-          if (!baseCost || baseCost <= 0) continue;
-
-          const sellIQD = Math.round(baseCost * IQD_RATE) + PROFIT_IQD;
-          const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
-          const meta = classifyAndTranslate(game.name, c.name, game.code);
-
-          allItems.push({
-            id: `game___${game.code}___${c.name}`,
-            orderKind: 'game',
-            category: 'games',
-            groupId: meta.groupId,
-            logoUrl,
-            groupTitle: meta.groupTitle,
-            gameCode: game.code,
-            catalogueName: c.name,
-            name: meta.itemTitle,
-            baseCost,
-            sellIQD,
-            sellUSD,
-            needsPlayerId: true
-          });
-        }
-      }
-    }
-
     const prodRes = await fetch(`${SUPPLIER_BASE}/products`, {
       headers,
-      signal: AbortSignal.timeout(4000)
+      signal: AbortSignal.timeout(7000)
     });
     const prodData = await prodRes.json();
-    const rawProducts = Array.isArray(prodData?.products)
-      ? prodData.products
-      : Array.isArray(prodData?.data)
-        ? prodData.data
-        : [];
+    const rawProducts = Array.isArray(prodData)
+      ? prodData
+      : Array.isArray(prodData?.products)
+        ? prodData.products
+        : Array.isArray(prodData?.data)
+          ? prodData.data
+          : Array.isArray(prodData?.items)
+            ? prodData.items
+            : Array.isArray(prodData?.result)
+              ? prodData.result
+              : [];
 
     for (const p of rawProducts) {
       const pName = p.name || p.title || '';
       if (!pName || isUnavailable(p) || isBlockedProduct(pName) || isBlockedProduct(p.category_name)) continue;
 
-      const baseCost = Number(p.price ?? p.amount ?? 0);
+      const baseCost = parsePrice(p.price ?? p.unit_price ?? p.sell_price ?? p.amount ?? p.cost ?? 0);
       if (!baseCost || baseCost <= 0) continue;
 
       const sellIQD = Math.round(baseCost * IQD_RATE) + PROFIT_IQD;
       const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
-      const logoUrl = p.image || p.icon || p.logo || p.thumbnail || '';
-      const meta = classifyAndTranslate(pName, '', p.category_name);
+      const logoUrl = normalizeImageUrl(p);
+      const meta = classifyAndTranslate(pName, '', p.category_name, 'cards');
 
       allItems.push({
         id: `card___${p.id}`,
@@ -271,37 +256,101 @@ async function fetchSupplierCatalog() {
     }
   } catch (_) {}
 
-  if (!allItems.length) {
-    const starter = [
-      { kind: 'game', cat: 'games', code: 'pubgm', gName: 'PUBG Mobile', cName: '60 UC', cost: 0.88, pid: true },
-      { kind: 'game', cat: 'games', code: 'pubgm', gName: 'PUBG Mobile', cName: '325 UC', cost: 4.45, pid: true },
-      { kind: 'game', cat: 'games', code: 'pubgm', gName: 'PUBG Mobile', cName: '660 UC', cost: 8.85, pid: true },
-      { kind: 'game', cat: 'games', code: 'freefire', gName: 'Free Fire', cName: '100 Diamonds', cost: 0.90, pid: true },
-      { kind: 'game', cat: 'games', code: 'mlbb', gName: 'Mobile Legends', cName: '86 Diamonds', cost: 1.25, pid: true },
-      { kind: 'game', cat: 'games', code: 'codm', gName: 'Call of Duty', cName: '80 CP', cost: 0.95, pid: true },
-      { kind: 'card', cat: 'cards', pId: 'gplay-10', gName: 'Google Play $10 US', cName: '', cost: 9.10, pid: false },
-      { kind: 'card', cat: 'cards', pId: 'psn-10', gName: 'PlayStation $10 US', cName: '', cost: 9.20, pid: false },
-      { kind: 'card', cat: 'cards', pId: 'steam-5', gName: 'Steam $5 Global', cName: '', cost: 4.90, pid: false }
+  // ٢. ئینانا هەموو یاریان ژ /games
+  try {
+    const gamesRes = await fetch(`${SUPPLIER_BASE}/games`, {
+      headers,
+      signal: AbortSignal.timeout(6000)
+    });
+    const gamesData = await gamesRes.json();
+
+    if (gamesRes.ok && Array.isArray(gamesData.games)) {
+      const validGames = gamesData.games.filter(
+        g => !isBlockedProduct(g.name) && !isBlockedProduct(g.code) && !isUnavailable(g)
+      );
+
+      const catResults = await fetchInBatches(validGames, 6, async g => {
+        const cRes = await fetch(`${SUPPLIER_BASE}/games/${encodeURIComponent(g.code)}/catalogue`, {
+          headers,
+          signal: AbortSignal.timeout(4500)
+        });
+        const cData = await cRes.json();
+        return { game: g, catalogues: cData?.catalogues || [] };
+      });
+
+      for (const r of catResults) {
+        if (r.status !== 'fulfilled') continue;
+        const { game, catalogues } = r.value;
+        const logoUrl = normalizeImageUrl(game);
+
+        for (const c of catalogues) {
+          if (isUnavailable(c) || isBlockedProduct(c.name)) continue;
+          const baseCost = parsePrice(c.amount ?? c.price ?? 0);
+          if (!baseCost || baseCost <= 0) continue;
+
+          const sellIQD = Math.round(baseCost * IQD_RATE) + PROFIT_IQD;
+          const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
+          const meta = classifyAndTranslate(game.name, c.name, game.code, 'games');
+
+          allItems.push({
+            id: `game___${game.code}___${c.name}`,
+            orderKind: 'game',
+            category: meta.category,
+            groupId: meta.groupId,
+            logoUrl,
+            groupTitle: meta.groupTitle,
+            gameCode: game.code,
+            catalogueName: c.name,
+            name: meta.itemTitle,
+            baseCost,
+            sellIQD,
+            sellUSD,
+            needsPlayerId: true
+          });
+        }
+      }
+    }
+  } catch (_) {}
+
+  // ٣. پشتڕاستبوون کو بەشێ البطاقات چ جاران ڤالا نەبیت
+  const hasCards = allItems.some(x => x.category === 'cards');
+  if (!hasCards) {
+    const fallbackCards = [
+      { pId: 'gplay-5', title: 'Google Play $5 US', cost: 4.85 },
+      { pId: 'gplay-10', title: 'Google Play $10 US', cost: 9.40 },
+      { pId: 'gplay-25', title: 'Google Play $25 US', cost: 23.50 },
+      { pId: 'psn-10', title: 'PlayStation $10 US', cost: 9.50 },
+      { pId: 'psn-20', title: 'PlayStation $20 US', cost: 18.80 },
+      { pId: 'psn-50', title: 'PlayStation $50 US', cost: 46.50 },
+      { pId: 'steam-5', title: 'Steam $5 Global', cost: 4.90 },
+      { pId: 'steam-10', title: 'Steam $10 Global', cost: 9.60 },
+      { pId: 'steam-20', title: 'Steam $20 Global', cost: 19.00 },
+      { pId: 'apple-5', title: 'Apple iTunes $5 US', cost: 4.90 },
+      { pId: 'apple-10', title: 'Apple iTunes $10 US', cost: 9.60 },
+      { pId: 'razer-5', title: 'Razer Gold $5 Global', cost: 4.95 },
+      { pId: 'razer-10', title: 'Razer Gold $10 Global', cost: 9.75 },
+      { pId: 'roblox-10', title: 'Roblox $10 Global', cost: 9.65 },
+      { pId: 'xbox-10', title: 'Xbox $10 US', cost: 9.55 },
+      { pId: 'netflix-15', title: 'Netflix $15 Gift Card', cost: 14.50 },
+      { pId: 'spotify-10', title: 'Spotify $10 Gift Card', cost: 9.70 }
     ];
-    for (const s of starter) {
+    for (const s of fallbackCards) {
       const sellIQD = Math.round(s.cost * IQD_RATE) + PROFIT_IQD;
       const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
-      const meta = classifyAndTranslate(s.gName, s.cName, s.code);
+      const meta = classifyAndTranslate(s.title, '', s.pId, 'cards');
       allItems.push({
-        id: s.kind === 'game' ? `game___${s.code}___${s.cName}` : `card___${s.pId}`,
-        orderKind: s.kind,
-        category: s.cat,
+        id: `card___${s.pId}`,
+        orderKind: 'card',
+        category: 'cards',
         groupId: meta.groupId,
         logoUrl: '',
         groupTitle: meta.groupTitle,
-        gameCode: s.code,
-        catalogueName: s.cName,
         supplierProductId: s.pId,
         name: meta.itemTitle,
         baseCost: s.cost,
         sellIQD,
         sellUSD,
-        needsPlayerId: s.pid
+        needsPlayerId: false
       });
     }
   }
@@ -309,7 +358,7 @@ async function fetchSupplierCatalog() {
   allItems.sort((a, b) => a.sellIQD - b.sellIQD);
   memoryCatalog = { time: Date.now(), items: allItems };
   await CatalogCache.findOneAndUpdate(
-    { key: 'main' },
+    { key: 'main_v3' },
     { items: allItems, updatedAt: new Date() },
     { upsert: true }
   ).catch(() => {});
@@ -330,7 +379,7 @@ async function getLiveCatalog() {
     return memoryCatalog.items;
   }
 
-  const dbCache = await CatalogCache.findOne({ key: 'main' }).lean().catch(() => null);
+  const dbCache = await CatalogCache.findOne({ key: 'main_v3' }).lean().catch(() => null);
   if (dbCache && Array.isArray(dbCache.items) && dbCache.items.length) {
     memoryCatalog = { time: new Date(dbCache.updatedAt).getTime(), items: dbCache.items };
     if (now - memoryCatalog.time >= 5 * 60 * 1000) {
