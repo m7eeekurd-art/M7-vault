@@ -1,17 +1,16 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V2';
+const CACHE_KEY = 'M7_VAULT_CACHE_V3';
 
 function hideIntroNow() {
   document.getElementById('introSplash')?.classList.add('hide');
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  const hasCache = Boolean(localStorage.getItem(CACHE_KEY));
-  setTimeout(hideIntroNow, hasCache ? 450 : 850);
+  setTimeout(hideIntroNow, 320);
 });
-setTimeout(hideIntroNow, 1100);
+setTimeout(hideIntroNow, 650);
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -22,8 +21,8 @@ const DEFAULT_CATALOG = [
   { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پەبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 1896, sellUSD: 1.12, needsPlayerId: true },
   { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 1930, sellUSD: 1.14, needsPlayerId: true },
   { id: 'game___mlbb___86 Diamonds', orderKind: 'game', category: 'games', groupId: 'mlbb', groupTitle: { ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' }, name: { ar: 'ماس موبايل ليجند 86 Diamonds', ku: 'ئەلماسێن مۆبایل لێجێند 86 Diamonds', en: 'Mobile Legends 86 Diamonds' }, sellIQD: 2525, sellUSD: 1.49, needsPlayerId: true },
-  { id: 'card___gplay-10', orderKind: 'card', category: 'cards', groupId: 'gplay', groupTitle: { ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' }, name: { ar: 'بطاقات جوجل بلاي $10 US', ku: 'کارتێن گۆگل پلەی $10 US', en: 'Google Play $10 US' }, sellIQD: 15870, sellUSD: 9.34, needsPlayerId: false },
-  { id: 'card___psn-10', orderKind: 'card', category: 'cards', groupId: 'psn', groupTitle: { ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' }, name: { ar: 'بطاقات بلايستيشن $10 US', ku: 'کارتێن پلەیستەیشن $10 US', en: 'PlayStation $10 US' }, sellIQD: 16040, sellUSD: 9.44, needsPlayerId: false },
+  { id: 'card___gplay-10', orderKind: 'card', category: 'cards', groupId: 'gplay', groupTitle: { ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' }, name: { ar: 'بطاقات جوجل بلاي $10 US', ku: 'کارتێن گۆگل پلەی $10 US', en: 'Google Play $10 US' }, sellIQD: 16380, sellUSD: 9.64, needsPlayerId: false },
+  { id: 'card___psn-10', orderKind: 'card', category: 'cards', groupId: 'psn', groupTitle: { ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' }, name: { ar: 'بطاقات بلايستيشن $10 US', ku: 'کارتێن پلەیستەیشن $10 US', en: 'PlayStation $10 US' }, sellIQD: 16550, sellUSD: 9.74, needsPlayerId: false },
   { id: 'card___steam-5', orderKind: 'card', category: 'cards', groupId: 'steam', groupTitle: { ar: 'بطاقات ستيم', ku: 'کارتێن ستیم', en: 'Steam' }, name: { ar: 'بطاقات ستيم $5 Global', ku: 'کارتێن ستیم $5 Global', en: 'Steam $5 Global' }, sellIQD: 8730, sellUSD: 5.14, needsPlayerId: false }
 ];
 
@@ -42,21 +41,29 @@ try {
 } catch (_) {}
 
 const BRAND_SVGS = {
-  pubgm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_pubg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_pubg)"/><path d="M18 26C18 17 24 12 32 12C40 12 46 17 46 26V38H18V26Z" fill="#111827" stroke="#FDE68A" stroke-width="2.5"/><rect x="21" y="25" width="22" height="7" rx="2" fill="#FBBF24"/><text x="32" y="51" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900" font-family="sans-serif">PUBG</text></svg>`,
-  freefire: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#991B1B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ff)"/><path d="M35 12L24 31H32L27 52L43 29H34L35 12Z" fill="#FDE047"/><text x="32" y="57" text-anchor="middle" fill="#FFF" font-size="9" font-weight="900" font-family="sans-serif">FREE FIRE</text></svg>`,
-  mlbb: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ml)"/><polygon points="32,11 49,25 32,51 15,25" fill="none" stroke="#FACC15" stroke-width="3.2"/><polygon points="32,18 42,26 32,43 22,26" fill="#60A5FA"/><text x="32" y="58" text-anchor="middle" fill="#FDE047" font-size="8.5" font-weight="900" font-family="sans-serif">MLBB</text></svg>`,
-  codm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_cod" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#090D16"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_cod)"/><path d="M16 20H24L32 34L40 20H48V44H41V30L32 45L23 30V44H16V20Z" fill="#EAB308"/><text x="32" y="56" text-anchor="middle" fill="#F3F4F6" font-size="8.5" font-weight="900" font-family="sans-serif">COD MOBILE</text></svg>`,
+  pubgm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_pubg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_pubg)"/><path d="M18 26C18 17 24 12 32 12C40 12 46 17 46 26V38H18V26Z" fill="#111827" stroke="#FDE68A" stroke-width="2.5"/><rect x="21" y="25" width="22" height="7" rx="2" fill="#FBBF24"/><text x="32" y="52" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900" font-family="sans-serif">PUBG</text></svg>`,
+  freefire: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ff)"/><path d="M35 11L23 31H32L27 51L44 28H34L35 11Z" fill="#FDE047"/><text x="32" y="58" text-anchor="middle" fill="#FFF" font-size="8.5" font-weight="900" font-family="sans-serif">FREE FIRE</text></svg>`,
+  mlbb: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ml)"/><polygon points="32,10 49,25 32,50 15,25" fill="none" stroke="#FACC15" stroke-width="3.2"/><polygon points="32,17 42,26 32,42 22,26" fill="#60A5FA"/><text x="32" y="58" text-anchor="middle" fill="#FDE047" font-size="8.5" font-weight="900" font-family="sans-serif">MLBB</text></svg>`,
+  codm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_cod" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#090D16"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_cod)"/><path d="M16 19H24L32 33L40 19H48V43H41V29L32 44L23 29V43H16V19Z" fill="#EAB308"/><text x="32" y="56" text-anchor="middle" fill="#F3F4F6" font-size="8.5" font-weight="900" font-family="sans-serif">COD MOBILE</text></svg>`,
   valorant: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FA4454"/><path d="M14 19L30 43H38L22 19H14ZM50 19L37 38H45L50 30V19Z" fill="#FFF"/></svg>`,
   genshin: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_gen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#312E81"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_gen)"/><path d="M32 10L37 27L54 32L37 37L32 54L27 37L10 32L27 27L32 10Z" fill="#FEF08A"/></svg>`,
-  hok: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_hok" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_hok)"/><path d="M14 42L18 22L28 31L32 18L36 31L46 22L50 42H14Z" fill="#FDE047"/></svg>`,
-  farlight: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_fl)"/><path d="M18 18H48L43 26H27V31H40L36 38H27V48H18V18Z" fill="#FFF"/><text x="45" y="48" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="900" font-family="sans-serif">84</text></svg>`,
-  magicchess: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_mc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_mc)"/><path d="M23 46H41L38 30L43 22L35 16L25 21L21 29L27 32L23 46Z" fill="#FBBF24"/></svg>`,
-  coc: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_coc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_coc)"/><path d="M32 12L48 19V33C48 43 41 50 32 53C23 50 16 43 16 33V19L32 12Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2.5"/></svg>`,
+  hok: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_hok" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_hok)"/><path d="M14 41L18 21L28 30L32 17L36 30L46 21L50 41H14Z" fill="#FDE047"/><text x="32" y="54" text-anchor="middle" fill="#FFF" font-size="9" font-weight="900" font-family="sans-serif">HOK</text></svg>`,
+  farlight: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_fl)"/><path d="M18 17H48L43 25H27V30H40L36 37H27V47H18V17Z" fill="#FFF"/><text x="45" y="48" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="900" font-family="sans-serif">84</text></svg>`,
+  magicchess: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_mc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_mc)"/><path d="M23 45H41L38 29L43 21L35 15L25 20L21 28L27 31L23 45Z" fill="#FBBF24"/><text x="32" y="56" text-anchor="middle" fill="#E9D5FF" font-size="8.5" font-weight="900" font-family="sans-serif">CHESS</text></svg>`,
+  nikke: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_nik" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18181B"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_nik)"/><path d="M16 17L32 45L48 17H40L32 32L24 17H16Z" fill="#F87171"/><text x="32" y="56" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="900" font-family="sans-serif">NIKKE</text></svg>`,
+  revelation: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_rev" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_rev)"/><path d="M15 36C21 24 28 19 32 14C36 19 43 24 49 36C41 33 36 34 32 42C28 34 23 33 15 36Z" fill="#FDE047"/><text x="32" y="55" text-anchor="middle" fill="#FFF" font-size="8" font-weight="900" font-family="sans-serif">REVELATION</text></svg>`,
+  eggyparty: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FACC15"/><ellipse cx="32" cy="33" rx="18" ry="21" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/><circle cx="26" cy="31" r="2.8" fill="#18181B"/><circle cx="38" cy="31" r="2.8" fill="#18181B"/><path d="M29 37Q32 40 35 37" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
+  coc: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_coc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_coc)"/><path d="M32 12L48 19V33C48 43 41 50 32 53C23 50 16 43 16 33V19L32 12Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2.5"/><text x="32" y="36" text-anchor="middle" fill="#451A03" font-size="11" font-weight="900" font-family="sans-serif">COC</text></svg>`,
   clashroyale: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1D4ED8"/><path d="M15 41L19 21L28 30L32 17L36 30L45 21L49 41H15Z" fill="#FACC15"/></svg>`,
   brawlstars: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FACC15"/><circle cx="32" cy="32" r="18" fill="#18181B"/><circle cx="26" cy="29" r="3.5" fill="#FACC15"/><circle cx="38" cy="29" r="3.5" fill="#FACC15"/><path d="M25 39H39" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/></svg>`,
   '8ball': `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#065F46"/><circle cx="32" cy="32" r="20" fill="#090D16"/><circle cx="32" cy="32" r="9" fill="#FFF"/><text x="32" y="36" text-anchor="middle" fill="#090D16" font-size="13" font-weight="900" font-family="sans-serif">8</text></svg>`,
   eafc: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><polygon points="15,44 32,16 49,44" fill="none" stroke="#34D399" stroke-width="4"/><text x="32" y="40" text-anchor="middle" fill="#FFF" font-size="12" font-weight="900" font-family="sans-serif">FC</text></svg>`,
   efootball: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1E3A8A"/><circle cx="32" cy="32" r="18" fill="#FACC15"/><text x="32" y="37" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="900" font-family="sans-serif">eF</text></svg>`,
+  bloodstrike: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#7F1D1D"/><path d="M20 16H44L36 32L44 48H20L28 32L20 16Z" fill="#FCA5A5"/></svg>`,
+  arenabreakout: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1C1917"/><polygon points="32,14 50,48 14,48" fill="none" stroke="#EAB308" stroke-width="3.5"/><text x="32" y="43" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900" font-family="sans-serif">AB</text></svg>`,
+  deltaforce: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#064E3B"/><polygon points="32,14 48,48 32,40 16,48" fill="#34D399"/></svg>`,
+  wildrift: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F172A"/><path d="M18 20L26 44L32 30L38 44L46 20" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lol: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1E293B"/><path d="M23 16V48H43V41H31V16H23Z" fill="#FACC15"/></svg>`,
   gplay: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#111827"/><polygon points="20,14 49,32 20,50" fill="#10B981"/><polygon points="20,14 38,32 20,32" fill="#38BDF8"/><polygon points="20,32 38,32 20,50" fill="#F59E0B"/><polygon points="38,32 49,32 20,50" fill="#EF4444"/></svg>`,
   psn: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00439C"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">PS</text></svg>`,
   steam: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_stm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#171A21"/><stop offset="100%" stop-color="#2A475E"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_stm)"/><circle cx="39" cy="24" r="9" fill="none" stroke="#66C0F4" stroke-width="3.5"/><circle cx="23" cy="41" r="6.5" fill="none" stroke="#66C0F4" stroke-width="3.5"/><line x1="28" y1="36" x2="34" y2="30" stroke="#66C0F4" stroke-width="4"/></svg>`,
@@ -67,7 +74,8 @@ const BRAND_SVGS = {
   nintendo: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#E60012"/><rect x="18" y="16" width="11" height="32" rx="5" fill="#FFF"/><rect x="35" y="16" width="11" height="32" rx="5" fill="none" stroke="#FFF" stroke-width="3"/></svg>`,
   netflix: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><path d="M21 15H27L37 49H31L21 15Z" fill="#E50914"/><rect x="21" y="15" width="6" height="34" fill="#B91C1C"/><rect x="37" y="15" width="6" height="34" fill="#B91C1C"/></svg>`,
   spotify: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1DB954"/><path d="M20 26C28 24 37 25 44 29M22 33C28 31 35 32 41 35M24 40C29 39 34 39 38 42" stroke="#090D16" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
-  discord: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865F2"/><rect x="17" y="21" width="30" height="22" rx="9" fill="#FFF"/><circle cx="26" cy="32" r="3" fill="#5865F2"/><circle cx="38" cy="32" r="3" fill="#5865F2"/></svg>`
+  discord: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865F2"/><rect x="17" y="21" width="30" height="22" rx="9" fill="#FFF"/><circle cx="26" cy="32" r="3" fill="#5865F2"/><circle cx="38" cy="32" r="3" fill="#5865F2"/></svg>`,
+  amazon: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#111827"/><text x="32" y="34" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">a</text><path d="M18 41Q32 49 46 40" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`
 };
 
 function getFallbackMonogramSvg(title, seedStr) {
@@ -242,9 +250,9 @@ function toggleGroup(gId) {
   activeGroupId = (activeGroupId === gId) ? null : gId;
   renderContent();
   if (activeGroupId) {
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       document.getElementById('activeDrawer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 40);
+    });
   }
 }
 
@@ -258,7 +266,6 @@ function renderContent() {
       .filter(x => x.category === currentTab)
       .sort((a, b) => a.sellIQD - b.sellIQD);
 
-    // لێگەڕیان ب ڕاستەوخۆ
     if (q) {
       const filtered = catItems.filter(x =>
         (x.name?.ar || '').toLowerCase().includes(q) ||
@@ -297,7 +304,6 @@ function renderContent() {
       return;
     }
 
-    // گروپکرن و ڕێزکرن ب شێوەیێ ٣ ئایکۆن د ڕێزەکێ دا
     const groupsMap = new Map();
     catItems.forEach(item => {
       if (!groupsMap.has(item.groupId)) {
@@ -347,7 +353,6 @@ function renderContent() {
           </div>`;
       });
 
-      // ئەگەر ئێک ژ ڤان ٣ ئایکۆنان هاتبیتە کلیککرن، پاکێجێن وێ ئێکسەر د بن ڤێ ڕێزێ دا ڤەدبن
       if (selectedGroupInRow) {
         const gTitle = selectedGroupInRow.groupTitle?.[currentLang] || selectedGroupInRow.groupTitle?.ar || '';
         const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle, selectedGroupInRow.logoUrl);
@@ -458,7 +463,7 @@ async function confirmOrder() {
   closeModals();
   if (data.success) {
     alert(dict.orderSuccess + data.delivered);
-    await initApp();
+    await initApp(true);
   } else {
     alert('Error: ' + (data.error || 'Failed'));
   }
@@ -513,7 +518,7 @@ function closeModals() {
   document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 }
 
-async function initApp() {
+async function initApp(forceRender = false) {
   try {
     const tgUser = tg?.initDataUnsafe?.user || { id: 'demo_user_1', first_name: 'Guest' };
     const res = await fetch('/api/init', {
@@ -527,22 +532,32 @@ async function initApp() {
     });
     const data = await res.json();
     if (res.ok && data && data.user) {
+      const newCatalog = Array.isArray(data.catalog) && data.catalog.length ? data.catalog : storeData.catalog;
+      const newOrders = Array.isArray(data.orders) ? data.orders : [];
+      const catalogChanged = JSON.stringify(newCatalog) !== JSON.stringify(storeData.catalog);
+      const ordersChanged = JSON.stringify(newOrders) !== JSON.stringify(storeData.orders);
+
       storeData = {
         user: data.user || { balance: 0 },
-        catalog: Array.isArray(data.catalog) && data.catalog.length ? data.catalog : storeData.catalog,
-        orders: Array.isArray(data.orders) ? data.orders : [],
+        catalog: newCatalog,
+        orders: newOrders,
         rate: data.rate || 1700
       };
+
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(storeData));
       } catch (_) {}
+
       updateWalletUI();
-      renderContent();
+      if (forceRender || catalogChanged || ordersChanged) {
+        renderContent();
+      }
     }
   } catch (e) {
     console.error('Init error:', e);
   }
 }
 
+updateWalletUI();
 setLang('ar');
 initApp();
