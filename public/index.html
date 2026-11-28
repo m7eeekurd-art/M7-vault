@@ -3,160 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M7 VAULT</title>
+  <title>M7 Vault — شحن ألعاب وبطاقات رقمية</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-obsidian: #07080B;
-      --surface: #11151F;
-      --surface-elevated: #191E2C;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(230, 199, 117, 0.36);
-      --gold-primary: #E6C775;
-      --gold-bright: #F7E1A0;
-      --gold-deep: #B5923E;
-      --platinum: #E2E8F0;
-      --text-main: #F8FAFC;
-      --text-muted: #94A3B8;
-      --emerald: #34D399;
+      --bg: #090D16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #F5C451;
+      --gold-dark: #D99B26;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --green: #34D399;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #121726 0%, #07080B 65%);
-      background-color: var(--bg-obsidian);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
+      padding: 14px 14px 96px;
       overflow-x: hidden;
-      padding-bottom: 84px;
-      line-height: 1.5;
     }
 
-    .app-shell {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 14px;
+    /* ئینتڕۆیا سڤک و بێ گلێچ (GPU Accelerated) */
+    #m7Intro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 42%, #172033 0%, #070A11 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: none;
+      will-change: opacity, transform;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #m7Intro.hide {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    .intro-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.2), rgba(217, 155, 38, 0.04));
+      border: 1.5px solid rgba(245, 196, 81, 0.55);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+      box-shadow: 0 12px 32px rgba(245, 196, 81, 0.16);
+      animation: emblemPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .intro-title {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #FFF;
+      animation: textRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .intro-bar {
+      width: 110px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .intro-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+      transform-origin: left;
+      animation: barFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes emblemPop {
+      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes textRise {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes barFill {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
     }
 
     .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 14px;
     }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand-badge {
-      width: 38px;
-      height: 38px;
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      flex-shrink: 0;
-      background: linear-gradient(145deg, #1E2332, #0D1017);
-      border: 1px solid var(--border-gold);
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(217, 155, 38, 0.06));
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .brand-title { font-size: 17px; font-weight: 900; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: var(--gold); font-weight: 700; }
+
+    .lang-switch {
       display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .brand-name {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--gold-bright);
-      white-space: nowrap;
-    }
-    .brand-tagline {
-      font-size: 10.5px;
-      color: var(--gold-primary);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .lang-pill {
-      display: flex;
-      flex-shrink: 0;
-      background: #0F131C;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
       padding: 3px;
       gap: 2px;
     }
+
     .lang-btn {
-      background: transparent;
       border: none;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
       cursor: pointer;
     }
+
     .lang-btn.active {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
-      color: #090A0D;
+      background: var(--gold);
+      color: #090D16;
     }
 
-    .vault-card {
+    .wallet-card {
+      background: linear-gradient(145deg, #131C2E 0%, #0D1320 100%);
+      border: 1px solid rgba(245, 196, 81, 0.24);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 14px;
-      background: linear-gradient(145deg, #181D2B 0%, #0D1018 100%);
-      border: 1px solid var(--border-gold);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
-    }
-    .vault-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-    }
-    .vault-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-    .vault-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--emerald);
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.25);
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-    .pulse-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
-    .vault-balance-row {
-      display: flex;
       justify-content: space-between;
-      align-items: flex-end;
       gap: 12px;
     }
-    .bal-iqd { font-size: 25px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
-    .bal-usdt { font-size: 13px; font-weight: 700; color: var(--gold-primary); margin-top: 3px; }
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-primary) 55%, var(--gold-deep) 100%);
-      color: #090A0D;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
+
+    .wallet-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .wallet-iqd { font-size: 24px; font-weight: 900; color: #FFF; line-height: 1.2; margin-top: 2px; }
+    .wallet-usdt { font-size: 12.5px; color: var(--gold); font-weight: 800; margin-top: 2px; }
+
+    .wallet-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+    .live-pill {
+      font-size: 10.5px;
       font-weight: 800;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .btn-topup {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090D16;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -165,137 +196,123 @@
     .search-input {
       width: 100%;
       background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      padding: 11px 15px;
-      border-radius: 13px;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .search-input::placeholder { color: #64748B; }
-    .search-input:focus { border-color: var(--border-gold); }
-
-    .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #0E121B;
-      border: 1px solid var(--border-subtle);
-      padding: 5px;
+      border: 1px solid var(--border);
       border-radius: 14px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
+      padding: 11px 14px;
+      color: #FFF;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
-      padding: 9px 6px;
-      border-radius: 10px;
-      cursor: pointer;
+      outline: none;
     }
-    .tab-btn.active {
-      background: var(--surface-elevated);
-      color: var(--gold-bright);
-      border: 1px solid var(--border-gold);
+    .search-input:focus { border-color: rgba(245, 196, 81, 0.45); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 5px;
+      margin-bottom: 14px;
     }
 
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--gold);
+      border: 1px solid rgba(245, 196, 81, 0.25);
+    }
+
+    /* 3-Column App Store Grid */
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      contain: content;
     }
 
     .app-tile {
-      position: relative;
-      background: linear-gradient(165deg, #161B27 0%, #0E1119 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 17px;
-      padding: 12px 7px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 8px 11px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       cursor: pointer;
-      transform: translateZ(0);
-      transition: transform 0.12s ease, border-color 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
 
-    .app-tile:active {
-      transform: scale(0.95);
-    }
-
+    .app-tile:active { transform: scale(0.96); }
     .app-tile.selected {
-      border-color: var(--gold-primary);
-      background: linear-gradient(165deg, #242118 0%, #11141E 100%);
-      box-shadow: 0 8px 18px rgba(212, 175, 55, 0.22);
-    }
-
-    .app-tile.selected::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 24%;
-      right: 24%;
-      height: 3px;
-      border-radius: 99px;
-      background: var(--gold-bright);
+      background: var(--surface-2);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.35);
     }
 
     .tile-logo-wrap {
       width: 58px;
       height: 58px;
       border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 8px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
       overflow: hidden;
+      margin-bottom: 8px;
+      background: #0D1320;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
     }
-
-    .tile-logo-wrap img,
-    .tile-logo-wrap svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      border-radius: 16px;
-    }
+    .tile-logo-wrap img, .tile-logo-wrap svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .tile-name {
-      font-size: 11.8px;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFF;
       line-height: 1.3;
+      min-height: 31px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      min-height: 30px;
       margin-bottom: 5px;
     }
 
     .tile-price {
       font-size: 10.5px;
-      font-weight: 700;
-      color: var(--gold-primary);
-      background: rgba(230, 199, 117, 0.1);
-      border: 1px solid rgba(230, 199, 117, 0.24);
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(245, 196, 81, 0.1);
+      border: 1px solid rgba(245, 196, 81, 0.2);
       padding: 2px 7px;
-      border-radius: 99px;
-      white-space: nowrap;
+      border-radius: 999px;
     }
 
+    /* Inline Expandable Drawer */
     .inline-drawer {
       grid-column: 1 / -1;
-      background: #131824;
-      border: 1px solid var(--border-gold);
-      border-radius: 17px;
+      background: #121A2B;
+      border: 1px solid rgba(245, 196, 81, 0.36);
+      border-radius: 18px;
       padding: 12px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      margin: 2px 0;
+      animation: drawerSlide 0.18s ease-out;
+    }
+
+    @keyframes drawerSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .drawer-header {
@@ -304,237 +321,253 @@
       justify-content: space-between;
       padding-bottom: 10px;
       margin-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      gap: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .drawer-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .drawer-mini-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .drawer-mini-logo svg, .drawer-mini-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .drawer-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .drawer-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .drawer-title-wrap { display: flex; align-items: center; gap: 9px; }
+    .drawer-mini-logo { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; }
+    .drawer-mini-logo img, .drawer-mini-logo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .drawer-title { font-size: 14px; font-weight: 900; color: #FFF; }
+    .drawer-sub { font-size: 11px; color: var(--gold); font-weight: 700; }
 
     .drawer-close-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
       width: 28px;
       height: 28px;
       border-radius: 9px;
-      font-size: 13px;
-      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 900;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .drawer-packages {
+    /* تابێن ناڤخۆیی (UC / Prime Plus / هتد) */
+    .sub-tabs-bar {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      scrollbar-width: none;
     }
+    .sub-tabs-bar::-webkit-scrollbar { display: none; }
 
-    .items-list { display: flex; flex-direction: column; gap: 9px; }
-    .item-card {
-      background: #0D111A;
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .item-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      flex-shrink: 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .item-icon svg, .item-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .item-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
-    .item-meta { font-size: 11px; color: var(--text-muted); }
-    .item-right { text-align: end; flex-shrink: 0; }
-    .price-iqd { font-size: 14px; font-weight: 800; color: #FFFFFF; }
-    .price-usdt { font-size: 11px; font-weight: 700; color: var(--gold-primary); margin-bottom: 4px; }
-    .btn-buy-sm {
-      background: rgba(230, 199, 117, 0.16);
-      color: var(--gold-bright);
-      border: 1px solid var(--border-gold);
-      padding: 6px 14px;
-      border-radius: 9px;
+    .sub-tab-btn {
+      border: 1px solid var(--border);
+      background: #0D1320;
+      color: var(--muted);
+      font-family: inherit;
       font-size: 11.5px;
       font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sub-tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090D16;
+      border-color: var(--gold);
+    }
+
+    .drawer-packages, .items-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .item-icon img, .item-icon svg { width: 100%; height: 100%; object-fit: cover; }
+
+    .item-title { font-size: 13px; font-weight: 800; color: #FFF; line-height: 1.3; }
+    .item-meta { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+    .item-right { text-align: end; flex-shrink: 0; }
+    .price-iqd { font-size: 13.5px; font-weight: 900; color: #FFF; }
+    .price-usdt { font-size: 11px; font-weight: 800; color: var(--gold); }
+
+    .btn-buy-sm {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090D16;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
       cursor: pointer;
     }
 
+    /* Modals */
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(4, 6, 10, 0.88);
-      padding: 20px;
-      align-items: center;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
       justify-content: center;
+      z-index: 100;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-panel {
+
+    .modal-box {
       width: 100%;
-      max-width: 410px;
-      background: #131722;
-      border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 20px;
+      max-width: 440px;
+      background: #131C2E;
+      border: 1px solid rgba(245, 196, 81, 0.3);
+      border-radius: 22px;
+      padding: 18px;
     }
-    .modal-heading { font-size: 17px; font-weight: 800; color: var(--gold-bright); margin-bottom: 12px; }
-    .modal-info {
-      background: #090B10;
-      border: 1px dashed rgba(230, 199, 117, 0.35);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: var(--platinum);
-      margin-bottom: 14px;
-      line-height: 1.65;
-    }
-    .field-input {
+
+    .modal-title { font-size: 16px; font-weight: 900; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--gold); margin-bottom: 12px; }
+
+    .field-input, .field-select {
       width: 100%;
-      background: #080A0E;
-      border: 1px solid var(--border-subtle);
-      color: #FFFFFF;
-      padding: 12px 14px;
+      background: #0B101B;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    .field-input:focus { border-color: var(--gold-primary); }
-    .modal-actions { display: flex; gap: 10px; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      padding: 11px 16px;
-      border-radius: 12px;
+      padding: 11px 12px;
+      color: #FFF;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .pay-box {
+      background: #0B101B;
+      border: 1px dashed rgba(245, 196, 81, 0.35);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #E2E8F0;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .btn-cancel {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090D16;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-family: inherit;
+      font-weight: 900;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-group">
-        <div class="brand-badge">
-          <svg width="21" height="21" viewBox="0 0 64 64" fill="none">
-            <path d="M10 48V18L22 33L34 18V48M41 20H55L45 48" stroke="#E6C775" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-name">M7 VAULT</div>
-          <div class="brand-tagline" data-i18n="tagline">تسليم فوري تلقائي 24/7</div>
-        </div>
-      </div>
-
-      <div class="lang-pill">
-        <button class="lang-btn active" data-lang="ar" onclick="setLang('ar')">العربية</button>
-        <button class="lang-btn" data-lang="ku" onclick="setLang('ku')">بادینی</button>
-        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
-      </div>
-    </header>
-
-    <section class="vault-card">
-      <div class="vault-top">
-        <span class="vault-label" data-i18n="balanceLabel">رصيد المحفظة</span>
-        <span class="vault-status"><span class="pulse-dot"></span><span data-i18n="liveBadge">نشط 24/7</span></span>
-      </div>
-      <div class="vault-balance-row">
-        <div>
-          <div class="bal-iqd" id="balIqd">0 د.ع</div>
-          <div class="bal-usdt" id="balUsd">0.00 USDT</div>
-        </div>
-        <button class="btn-gold" onclick="openTopup()" data-i18n="topupBtn">+ شحن الرصيد</button>
-      </div>
-    </section>
-
-    <div class="search-box">
-      <input type="text" class="search-input" id="searchInput" oninput="renderContent()" placeholder="ابحث عن لعبة أو بطاقة..." />
-    </div>
-
-    <nav class="tabs-bar">
-      <button class="tab-btn active" id="tab-games" onclick="switchTab('games')" data-i18n="tabGames">الألعاب</button>
-      <button class="tab-btn" id="tab-cards" onclick="switchTab('cards')" data-i18n="tabCards">البطاقات</button>
-      <button class="tab-btn" id="tab-orders" onclick="switchTab('orders')" data-i18n="tabOrders">طلباتي</button>
-    </nav>
-
-    <main id="contentArea"></main>
+  <!-- ئینتڕۆیا M7 VAULT -->
+  <div id="m7Intro">
+    <div class="intro-emblem">M7</div>
+    <div class="intro-title">M7 VAULT</div>
+    <div class="intro-bar"><div class="intro-bar-fill"></div></div>
   </div>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">M7</div>
+      <div>
+        <div class="brand-title">M7 VAULT</div>
+        <div class="brand-sub" data-i18n="tagline">تسليم فوري تلقائي 24/7</div>
+      </div>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="ar" onclick="setLang('ar')">العربية</button>
+      <button class="lang-btn" data-lang="ku" onclick="setLang('ku')">بادینی</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="wallet-card">
+    <div>
+      <div class="wallet-label" data-i18n="balanceLabel">رصيد المحفظة</div>
+      <div class="wallet-iqd" id="balIqd">0 د.ع</div>
+      <div class="wallet-usdt" id="balUsd">0.00 USDT</div>
+    </div>
+    <div class="wallet-actions">
+      <span class="live-pill" data-i18n="liveBadge">● نشط 24/7</span>
+      <button class="btn-topup" data-i18n="topupBtn" onclick="openTopup()">+ شحن الرصيد</button>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <input id="searchInput" class="search-input" type="text" placeholder="ابحث عن لعبة أو بطاقة..." oninput="renderContent()" />
+  </div>
+
+  <div class="tabs">
+    <button id="tab-games" class="tab-btn active" data-i18n="tabGames" onclick="switchTab('games')">الألعاب</button>
+    <button id="tab-cards" class="tab-btn" data-i18n="tabCards" onclick="switchTab('cards')">البطاقات</button>
+    <button id="tab-orders" class="tab-btn" data-i18n="tabOrders" onclick="switchTab('orders')">طلباتي</button>
+  </div>
+
+  <div id="contentArea"></div>
 
   <!-- Order Modal -->
-  <div class="modal-backdrop" id="orderModal">
-    <div class="modal-panel">
-      <div class="modal-heading" id="orderModalTitle"></div>
-      <div class="modal-info" id="orderModalPrice"></div>
-      <input type="text" class="field-input" id="playerIdInput" placeholder="Player ID" />
+  <div id="orderModal" class="modal-backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <div class="modal-title" id="orderModalTitle"></div>
+      <div class="modal-sub" id="orderModalPrice"></div>
+      <input id="playerIdInput" class="field-input" type="text" placeholder="أدخل Player ID الخاص بك" />
       <div class="modal-actions">
-        <button class="btn-gold" style="flex:1" onclick="confirmOrder()" data-i18n="confirmBuy">تأكيد الشراء ⚡</button>
-        <button class="btn-ghost" onclick="closeModals()" data-i18n="cancel">إلغاء</button>
+        <button class="btn-cancel" data-i18n="cancel" onclick="closeModals()">إلغاء</button>
+        <button class="btn-confirm" data-i18n="confirmBuy" onclick="confirmOrder()">تأكيد الشراء ⚡</button>
       </div>
     </div>
   </div>
 
-  <!-- Top-up Modal -->
-  <div class="modal-backdrop" id="topupModal">
-    <div class="modal-panel">
-      <div class="modal-heading" data-i18n="topupTitle">شحن رصيد المحفظة</div>
-      <select class="field-input" id="topupMethod" onchange="updateTopupInfo()">
-        <option value="FIB">FIB (First Iraqi Bank - دينار)</option>
-        <option value="QiCard">Qi Card / MasterCard (دينار)</option>
-        <option value="USDT">USDT (BEP20 / TRC20)</option>
+  <!-- Top-Up Modal -->
+  <div id="topupModal" class="modal-backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <div class="modal-title" data-i18n="topupTitle">شحن رصيد المحفظة</div>
+      <select id="topupMethod" class="field-select" onchange="updateTopupInfo()">
+        <option value="FIB">FIB (First Iraqi Bank)</option>
+        <option value="QiCard">Qi Card / MasterCard</option>
+        <option value="USDT">USDT (TRC20 / BEP20)</option>
       </select>
-      <div class="modal-info" id="paymentDetailsBox"></div>
-      <input type="number" class="field-input" id="topupAmountInput" placeholder="المبلغ بالدينار العراقي" oninput="updateTopupInfo()" />
-      <input type="text" class="field-input" id="topupRefInput" placeholder="رقم الحوالة أو الملاحظة" />
+      <div class="pay-box" id="paymentDetailsBox"></div>
+      <input id="topupAmountInput" class="field-input" type="number" oninput="updateTopupInfo()" />
+      <input id="topupRefInput" class="field-input" type="text" />
       <div class="modal-actions">
-        <button class="btn-gold" style="flex:1" onclick="submitTopup()" data-i18n="sendReceipt">إرسال الطلب ✅</button>
-        <button class="btn-ghost" onclick="closeModals()" data-i18n="cancel">إلغاء</button>
+        <button class="btn-cancel" data-i18n="cancel" onclick="closeModals()">إلغاء</button>
+        <button class="btn-confirm" data-i18n="sendReceipt" onclick="submitTopup()">إرسال الطلب ✅</button>
       </div>
     </div>
   </div>
