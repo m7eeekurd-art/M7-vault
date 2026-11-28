@@ -1,17 +1,104 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
+const CACHE_KEY = 'M7_VAULT_CACHE_V2';
+
+function hideIntroNow() {
+  document.getElementById('introSplash')?.classList.add('hide');
+}
+
 window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => {
-    document.getElementById('introSplash')?.classList.add('hide');
-  }, 1900);
+  const hasCache = Boolean(localStorage.getItem(CACHE_KEY));
+  setTimeout(hideIntroNow, hasCache ? 450 : 850);
 });
+setTimeout(hideIntroNow, 1100);
 
 let currentLang = 'ar';
 let currentTab = 'games';
 let activeGroupId = null;
-let storeData = { user: { balance: 0 }, catalog: [], orders: [], rate: 1700 };
 let selectedItem = null;
+
+const DEFAULT_CATALOG = [
+  { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پەبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 1896, sellUSD: 1.12, needsPlayerId: true },
+  { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 1930, sellUSD: 1.14, needsPlayerId: true },
+  { id: 'game___mlbb___86 Diamonds', orderKind: 'game', category: 'games', groupId: 'mlbb', groupTitle: { ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' }, name: { ar: 'ماس موبايل ليجند 86 Diamonds', ku: 'ئەلماسێن مۆبایل لێجێند 86 Diamonds', en: 'Mobile Legends 86 Diamonds' }, sellIQD: 2525, sellUSD: 1.49, needsPlayerId: true },
+  { id: 'card___gplay-10', orderKind: 'card', category: 'cards', groupId: 'gplay', groupTitle: { ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' }, name: { ar: 'بطاقات جوجل بلاي $10 US', ku: 'کارتێن گۆگل پلەی $10 US', en: 'Google Play $10 US' }, sellIQD: 15870, sellUSD: 9.34, needsPlayerId: false },
+  { id: 'card___psn-10', orderKind: 'card', category: 'cards', groupId: 'psn', groupTitle: { ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' }, name: { ar: 'بطاقات بلايستيشن $10 US', ku: 'کارتێن پلەیستەیشن $10 US', en: 'PlayStation $10 US' }, sellIQD: 16040, sellUSD: 9.44, needsPlayerId: false },
+  { id: 'card___steam-5', orderKind: 'card', category: 'cards', groupId: 'steam', groupTitle: { ar: 'بطاقات ستيم', ku: 'کارتێن ستیم', en: 'Steam' }, name: { ar: 'بطاقات ستيم $5 Global', ku: 'کارتێن ستیم $5 Global', en: 'Steam $5 Global' }, sellIQD: 8730, sellUSD: 5.14, needsPlayerId: false }
+];
+
+let storeData = { user: { balance: 0 }, catalog: DEFAULT_CATALOG, orders: [], rate: 1700 };
+
+try {
+  const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+  if (saved && Array.isArray(saved.catalog) && saved.catalog.length) {
+    storeData = {
+      user: saved.user || { balance: 0 },
+      catalog: saved.catalog,
+      orders: Array.isArray(saved.orders) ? saved.orders : [],
+      rate: saved.rate || 1700
+    };
+  }
+} catch (_) {}
+
+const BRAND_SVGS = {
+  pubgm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_pubg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_pubg)"/><path d="M18 26C18 17 24 12 32 12C40 12 46 17 46 26V38H18V26Z" fill="#111827" stroke="#FDE68A" stroke-width="2.5"/><rect x="21" y="25" width="22" height="7" rx="2" fill="#FBBF24"/><text x="32" y="51" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900" font-family="sans-serif">PUBG</text></svg>`,
+  freefire: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#991B1B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ff)"/><path d="M35 12L24 31H32L27 52L43 29H34L35 12Z" fill="#FDE047"/><text x="32" y="57" text-anchor="middle" fill="#FFF" font-size="9" font-weight="900" font-family="sans-serif">FREE FIRE</text></svg>`,
+  mlbb: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_ml)"/><polygon points="32,11 49,25 32,51 15,25" fill="none" stroke="#FACC15" stroke-width="3.2"/><polygon points="32,18 42,26 32,43 22,26" fill="#60A5FA"/><text x="32" y="58" text-anchor="middle" fill="#FDE047" font-size="8.5" font-weight="900" font-family="sans-serif">MLBB</text></svg>`,
+  codm: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_cod" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#090D16"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_cod)"/><path d="M16 20H24L32 34L40 20H48V44H41V30L32 45L23 30V44H16V20Z" fill="#EAB308"/><text x="32" y="56" text-anchor="middle" fill="#F3F4F6" font-size="8.5" font-weight="900" font-family="sans-serif">COD MOBILE</text></svg>`,
+  valorant: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FA4454"/><path d="M14 19L30 43H38L22 19H14ZM50 19L37 38H45L50 30V19Z" fill="#FFF"/></svg>`,
+  genshin: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_gen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#312E81"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_gen)"/><path d="M32 10L37 27L54 32L37 37L32 54L27 37L10 32L27 27L32 10Z" fill="#FEF08A"/></svg>`,
+  hok: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_hok" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_hok)"/><path d="M14 42L18 22L28 31L32 18L36 31L46 22L50 42H14Z" fill="#FDE047"/></svg>`,
+  farlight: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_fl)"/><path d="M18 18H48L43 26H27V31H40L36 38H27V48H18V18Z" fill="#FFF"/><text x="45" y="48" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="900" font-family="sans-serif">84</text></svg>`,
+  magicchess: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_mc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_mc)"/><path d="M23 46H41L38 30L43 22L35 16L25 21L21 29L27 32L23 46Z" fill="#FBBF24"/></svg>`,
+  coc: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_coc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_coc)"/><path d="M32 12L48 19V33C48 43 41 50 32 53C23 50 16 43 16 33V19L32 12Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2.5"/></svg>`,
+  clashroyale: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1D4ED8"/><path d="M15 41L19 21L28 30L32 17L36 30L45 21L49 41H15Z" fill="#FACC15"/></svg>`,
+  brawlstars: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FACC15"/><circle cx="32" cy="32" r="18" fill="#18181B"/><circle cx="26" cy="29" r="3.5" fill="#FACC15"/><circle cx="38" cy="29" r="3.5" fill="#FACC15"/><path d="M25 39H39" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/></svg>`,
+  '8ball': `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#065F46"/><circle cx="32" cy="32" r="20" fill="#090D16"/><circle cx="32" cy="32" r="9" fill="#FFF"/><text x="32" y="36" text-anchor="middle" fill="#090D16" font-size="13" font-weight="900" font-family="sans-serif">8</text></svg>`,
+  eafc: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><polygon points="15,44 32,16 49,44" fill="none" stroke="#34D399" stroke-width="4"/><text x="32" y="40" text-anchor="middle" fill="#FFF" font-size="12" font-weight="900" font-family="sans-serif">FC</text></svg>`,
+  efootball: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1E3A8A"/><circle cx="32" cy="32" r="18" fill="#FACC15"/><text x="32" y="37" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="900" font-family="sans-serif">eF</text></svg>`,
+  gplay: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#111827"/><polygon points="20,14 49,32 20,50" fill="#10B981"/><polygon points="20,14 38,32 20,32" fill="#38BDF8"/><polygon points="20,32 38,32 20,50" fill="#F59E0B"/><polygon points="38,32 49,32 20,50" fill="#EF4444"/></svg>`,
+  psn: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00439C"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">PS</text></svg>`,
+  steam: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_stm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#171A21"/><stop offset="100%" stop-color="#2A475E"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_stm)"/><circle cx="39" cy="24" r="9" fill="none" stroke="#66C0F4" stroke-width="3.5"/><circle cx="23" cy="41" r="6.5" fill="none" stroke="#66C0F4" stroke-width="3.5"/><line x1="28" y1="36" x2="34" y2="30" stroke="#66C0F4" stroke-width="4"/></svg>`,
+  apple: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1F2937"/><path d="M39 33C39 28 43 26 43 26C41 23 37 22 35 22C32 22 30 24 28 24C26 24 24 22 21 22C17 22 14 26 14 32C14 39 19 47 23 47C25 47 26 45 29 45C32 45 33 47 35 47C39 47 43 40 44 37C41 36 39 35 39 33ZM33 19C35 17 35 14 35 13C32 13 30 15 29 17C28 19 28 21 28 22C30 22 32 21 33 19Z" fill="#F9FAFB" transform="translate(3,0)"/></svg>`,
+  razer: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><circle cx="32" cy="32" r="18" fill="none" stroke="#22C55E" stroke-width="3.5"/><path d="M26 24L38 32L26 40" fill="none" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  roblox: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#18181B"/><g transform="rotate(14 32 32)"><rect x="17" y="17" width="30" height="30" rx="4" fill="#F4F4F5"/><rect x="28" y="28" width="8" height="8" fill="#18181B"/></g></svg>`,
+  xbox: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#107C10"/><circle cx="32" cy="32" r="18" fill="none" stroke="#FFF" stroke-width="3"/><path d="M22 22L42 42M42 22L22 42" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  nintendo: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#E60012"/><rect x="18" y="16" width="11" height="32" rx="5" fill="#FFF"/><rect x="35" y="16" width="11" height="32" rx="5" fill="none" stroke="#FFF" stroke-width="3"/></svg>`,
+  netflix: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><path d="M21 15H27L37 49H31L21 15Z" fill="#E50914"/><rect x="21" y="15" width="6" height="34" fill="#B91C1C"/><rect x="37" y="15" width="6" height="34" fill="#B91C1C"/></svg>`,
+  spotify: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1DB954"/><path d="M20 26C28 24 37 25 44 29M22 33C28 31 35 32 41 35M24 40C29 39 34 39 38 42" stroke="#090D16" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
+  discord: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865F2"/><rect x="17" y="21" width="30" height="22" rx="9" fill="#FFF"/><circle cx="26" cy="32" r="3" fill="#5865F2"/><circle cx="38" cy="32" r="3" fill="#5865F2"/></svg>`
+};
+
+function getFallbackMonogramSvg(title, seedStr) {
+  const palettes = [
+    ['#D97706', '#451A03'],
+    ['#2563EB', '#1E1B4B'],
+    ['#059669', '#064E3B'],
+    ['#DC2626', '#450A0A'],
+    ['#7C3AED', '#2E1065'],
+    ['#0891B2', '#164E63']
+  ];
+  let hash = 0;
+  const s = String(seedStr || title || 'M7');
+  for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
+  const [c1, c2] = palettes[Math.abs(hash) % palettes.length];
+  const words = String(title || 'M7').trim().split(/\s+/);
+  const initials = words.length > 1
+    ? (words[0][0] + words[1][0]).toUpperCase()
+    : String(title || 'M7').slice(0, 2).toUpperCase();
+
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="gm_${Math.abs(hash)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gm_${Math.abs(hash)})"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="21" font-weight="900" font-family="sans-serif">${initials}</text></svg>`;
+}
+
+function getLogoHtml(groupId, title, logoUrl) {
+  const customSvg = BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+  if (logoUrl && /^https?:\/\//i.test(logoUrl)) {
+    const safeUrl = logoUrl.replace(/"/g, '&quot;');
+    return `<img src="${safeUrl}" alt="" loading="lazy" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(customSvg)}')" />`;
+  }
+  return customSvg;
+}
 
 const I18N = {
   ar: {
@@ -25,10 +112,8 @@ const I18N = {
     tabCards: 'البطاقات',
     tabOrders: 'طلباتي',
     buyBtn: 'شراء',
-    viewPackages: 'عرض الباقات',
-    packagesAvailable: 'باقة متوفرة',
-    startsFrom: 'تبدأ من',
-    backBtn: '← رجوع',
+    packagesAvailable: 'باقة',
+    startsFrom: 'من',
     instantGameTag: 'شحن مباشر عبر Player ID ⚡',
     instantCardTag: 'كود رقمي فوري ⚡',
     playerPlaceholder: 'أدخل Player ID الخاص بك',
@@ -59,10 +144,8 @@ const I18N = {
     tabCards: 'کارت',
     tabOrders: 'داخوازیێن من',
     buyBtn: 'کڕین',
-    viewPackages: 'دیتنا پاکێجان',
-    packagesAvailable: 'پاکێج بەردەستن',
-    startsFrom: 'دەستپێدکەت ژ',
-    backBtn: '← زڤڕین',
+    packagesAvailable: 'پاکێج',
+    startsFrom: 'ژ',
     instantGameTag: 'شەحنا ڕاستەوخۆ ب Player ID ⚡',
     instantCardTag: 'کۆدێ دیجیتاڵی یێ ئێکسەر ⚡',
     playerPlaceholder: 'کۆدێ یاریکەری (Player ID) بنڤیسە',
@@ -93,10 +176,8 @@ const I18N = {
     tabCards: 'Cards',
     tabOrders: 'Orders',
     buyBtn: 'Buy',
-    viewPackages: 'View Packages',
-    packagesAvailable: 'packages',
+    packagesAvailable: 'pkgs',
     startsFrom: 'From',
-    backBtn: '← Back',
     instantGameTag: 'Direct Player ID Top-Up ⚡',
     instantCardTag: 'Instant Digital Code ⚡',
     playerPlaceholder: 'Enter your Player ID',
@@ -157,59 +238,48 @@ function switchTab(tab) {
   renderContent();
 }
 
-function openGroup(gId) {
-  activeGroupId = gId;
+function toggleGroup(gId) {
+  activeGroupId = (activeGroupId === gId) ? null : gId;
   renderContent();
-}
-
-function closeGroup() {
-  activeGroupId = null;
-  renderContent();
+  if (activeGroupId) {
+    setTimeout(() => {
+      document.getElementById('activeDrawer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 40);
+  }
 }
 
 function renderContent() {
   const area = document.getElementById('contentArea');
   const dict = I18N[currentLang];
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  area.innerHTML = '';
 
   if (currentTab === 'games' || currentTab === 'cards') {
     const catItems = (storeData.catalog || [])
       .filter(x => x.category === currentTab)
       .sort((a, b) => a.sellIQD - b.sellIQD);
 
-    if (q || activeGroupId) {
-      const filtered = catItems.filter(x => {
-        if (activeGroupId && !q) return x.groupId === activeGroupId;
-        return (
-          (x.name.ar || '').toLowerCase().includes(q) ||
-          (x.name.ku || '').toLowerCase().includes(q) ||
-          (x.name.en || '').toLowerCase().includes(q)
-        );
-      });
-
-      if (activeGroupId && !q) {
-        const sample = filtered[0];
-        const gTitle = sample ? (sample.groupTitle[currentLang] || sample.groupTitle.ar) : '';
-        area.innerHTML += `
-          <div class="group-header-bar">
-            <span class="group-header-title">${sample?.icon || ''} ${gTitle}</span>
-            <button class="btn-back-group" onclick="closeGroup()">${dict.backBtn}</button>
-          </div>`;
-      }
+    // لێگەڕیان ب ڕاستەوخۆ
+    if (q) {
+      const filtered = catItems.filter(x =>
+        (x.name?.ar || '').toLowerCase().includes(q) ||
+        (x.name?.ku || '').toLowerCase().includes(q) ||
+        (x.name?.en || '').toLowerCase().includes(q)
+      );
 
       if (!filtered.length) {
-        area.innerHTML += `<div class="item-card"><div class="item-meta">${dict.emptyItems}</div></div>`;
+        area.innerHTML = `<div class="items-list"><div class="item-card"><div class="item-meta">${dict.emptyItems}</div></div></div>`;
         return;
       }
 
       const subTag = currentTab === 'games' ? dict.instantGameTag : dict.instantCardTag;
+      let listHtml = '<div class="items-list">';
       filtered.forEach(item => {
-        const title = item.name[currentLang] || item.name.ar;
-        area.innerHTML += `
+        const title = item.name?.[currentLang] || item.name?.ar || '';
+        const logoHtml = getLogoHtml(item.groupId, title, item.logoUrl);
+        listHtml += `
           <div class="item-card">
             <div class="item-left">
-              <div class="item-icon">${item.icon || '⚡'}</div>
+              <div class="item-icon">${logoHtml}</div>
               <div>
                 <div class="item-title">${title}</div>
                 <div class="item-meta">${subTag}</div>
@@ -222,23 +292,27 @@ function renderContent() {
             </div>
           </div>`;
       });
+      listHtml += '</div>';
+      area.innerHTML = listHtml;
       return;
     }
 
+    // گروپکرن و ڕێزکرن ب شێوەیێ ٣ ئایکۆن د ڕێزەکێ دا
     const groupsMap = new Map();
     catItems.forEach(item => {
       if (!groupsMap.has(item.groupId)) {
         groupsMap.set(item.groupId, {
           groupId: item.groupId,
-          icon: item.icon || '🎮',
-          groupTitle: item.groupTitle,
+          logoUrl: item.logoUrl || '',
+          groupTitle: item.groupTitle || item.name,
           minIQD: item.sellIQD,
           minUSD: item.sellUSD,
-          count: 1
+          items: [item]
         });
       } else {
         const g = groupsMap.get(item.groupId);
-        g.count += 1;
+        g.items.push(item);
+        if (!g.logoUrl && item.logoUrl) g.logoUrl = item.logoUrl;
         if (item.sellIQD < g.minIQD) {
           g.minIQD = item.sellIQD;
           g.minUSD = item.sellUSD;
@@ -248,39 +322,85 @@ function renderContent() {
 
     const groups = Array.from(groupsMap.values()).sort((a, b) => a.minIQD - b.minIQD);
     if (!groups.length) {
-      area.innerHTML = `<div class="item-card"><div class="item-meta">${dict.emptyItems}</div></div>`;
+      area.innerHTML = `<div class="items-list"><div class="item-card"><div class="item-meta">${dict.emptyItems}</div></div></div>`;
       return;
     }
 
-    groups.forEach(g => {
-      const gTitle = g.groupTitle[currentLang] || g.groupTitle.ar;
-      area.innerHTML += `
-        <div class="item-card clickable" onclick="openGroup('${g.groupId}')">
-          <div class="item-left">
-            <div class="item-icon">${g.icon}</div>
-            <div>
-              <div class="item-title">${gTitle}</div>
-              <div class="item-meta">${g.count} ${dict.packagesAvailable} • ${dict.startsFrom} ${g.minIQD.toLocaleString()} د.ع</div>
+    let gridHtml = '<div class="apps-grid">';
+    const subTag = currentTab === 'games' ? dict.instantGameTag : dict.instantCardTag;
+
+    for (let i = 0; i < groups.length; i += 3) {
+      const row = groups.slice(i, i + 3);
+      let selectedGroupInRow = null;
+
+      row.forEach(g => {
+        const isSelected = g.groupId === activeGroupId;
+        if (isSelected) selectedGroupInRow = g;
+        const gTitle = g.groupTitle?.[currentLang] || g.groupTitle?.ar || g.groupId;
+        const logoHtml = getLogoHtml(g.groupId, gTitle, g.logoUrl);
+
+        gridHtml += `
+          <div class="app-tile ${isSelected ? 'selected' : ''}" onclick="toggleGroup('${g.groupId}')">
+            <div class="tile-logo-wrap">${logoHtml}</div>
+            <div class="tile-name">${gTitle}</div>
+            <div class="tile-price">${dict.startsFrom} ${g.minIQD.toLocaleString()} د.ع</div>
+          </div>`;
+      });
+
+      // ئەگەر ئێک ژ ڤان ٣ ئایکۆنان هاتبیتە کلیککرن، پاکێجێن وێ ئێکسەر د بن ڤێ ڕێزێ دا ڤەدبن
+      if (selectedGroupInRow) {
+        const gTitle = selectedGroupInRow.groupTitle?.[currentLang] || selectedGroupInRow.groupTitle?.ar || '';
+        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle, selectedGroupInRow.logoUrl);
+
+        gridHtml += `
+          <div class="inline-drawer" id="activeDrawer">
+            <div class="drawer-header">
+              <div class="drawer-title-wrap">
+                <div class="drawer-mini-logo">${miniLogo}</div>
+                <div>
+                  <div class="drawer-title">${gTitle}</div>
+                  <div class="drawer-sub">${selectedGroupInRow.items.length} ${dict.packagesAvailable} • ${subTag}</div>
+                </div>
+              </div>
+              <button class="drawer-close-btn" onclick="toggleGroup('${selectedGroupInRow.groupId}')">✕</button>
             </div>
-          </div>
-          <div class="item-right">
-            <div class="price-iqd">${g.minIQD.toLocaleString()} د.ع</div>
-            <div class="price-usdt">${g.minUSD.toFixed(2)} USDT</div>
-            <button class="btn-buy-sm">${dict.viewPackages}</button>
-          </div>
-        </div>`;
-    });
+            <div class="drawer-packages">`;
+
+        selectedGroupInRow.items.forEach(item => {
+          const itemTitle = item.name?.[currentLang] || item.name?.ar || '';
+          gridHtml += `
+            <div class="item-card">
+              <div class="item-left">
+                <div>
+                  <div class="item-title">${itemTitle}</div>
+                  <div class="item-meta">${item.sellUSD.toFixed(2)} USDT</div>
+                </div>
+              </div>
+              <div class="item-right" style="display:flex;align-items:center;gap:10px;">
+                <div class="price-iqd">${item.sellIQD.toLocaleString()} د.ع</div>
+                <button class="btn-buy-sm" onclick="openOrder('${item.id}')">${dict.buyBtn}</button>
+              </div>
+            </div>`;
+        });
+
+        gridHtml += `</div></div>`;
+      }
+    }
+
+    gridHtml += '</div>';
+    area.innerHTML = gridHtml;
   } else if (currentTab === 'orders') {
     if (!storeData.orders || !storeData.orders.length) {
-      area.innerHTML = `<div class="item-card"><div class="item-meta">${dict.emptyOrders}</div></div>`;
+      area.innerHTML = `<div class="items-list"><div class="item-card"><div class="item-meta">${dict.emptyOrders}</div></div></div>`;
       return;
     }
+    let ordHtml = '<div class="items-list">';
     storeData.orders.forEach(o => {
       const iqd = o.paidIQD || Math.round(Number(o.paidUSD) * storeData.rate);
-      area.innerHTML += `
+      ordHtml += `
         <div class="item-card">
           <div class="item-left">
-            <div class="item-icon">✅</div>
+            <div class="item-icon" style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.3);font-size:18px;">✅</div>
             <div>
               <div class="item-title">${o.productName}</div>
               <div class="item-meta" style="color:#FFF;user-select:all;">${o.targetId}</div>
@@ -292,6 +412,8 @@ function renderContent() {
           </div>
         </div>`;
     });
+    ordHtml += '</div>';
+    area.innerHTML = ordHtml;
   }
 }
 
@@ -307,7 +429,7 @@ function openOrder(id) {
   }
 
   selectedItem = { id, needsPlayerId: Boolean(item.needsPlayerId) };
-  const title = item.name[currentLang] || item.name.ar;
+  const title = item.name?.[currentLang] || item.name?.ar || '';
   document.getElementById('orderModalTitle').textContent = title;
   document.getElementById('orderModalPrice').innerHTML = `<b>${item.sellIQD.toLocaleString()} د.ع</b>  •  <b>${item.sellUSD.toFixed(2)} USDT</b>`;
 
@@ -407,16 +529,19 @@ async function initApp() {
     if (res.ok && data && data.user) {
       storeData = {
         user: data.user || { balance: 0 },
-        catalog: Array.isArray(data.catalog) ? data.catalog : [],
+        catalog: Array.isArray(data.catalog) && data.catalog.length ? data.catalog : storeData.catalog,
         orders: Array.isArray(data.orders) ? data.orders : [],
         rate: data.rate || 1700
       };
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(storeData));
+      } catch (_) {}
+      updateWalletUI();
+      renderContent();
     }
   } catch (e) {
     console.error('Init error:', e);
   }
-  updateWalletUI();
-  renderContent();
 }
 
 setLang('ar');
