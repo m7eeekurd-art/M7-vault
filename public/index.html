@@ -11,10 +11,10 @@
   <style>
     :root {
       --bg-obsidian: #07080B;
-      --surface: rgba(18, 21, 29, 0.82);
-      --surface-elevated: rgba(25, 29, 40, 0.94);
+      --surface: #11151F;
+      --surface-elevated: #191E2C;
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(212, 175, 55, 0.36);
+      --border-gold: rgba(230, 199, 117, 0.36);
       --gold-primary: #E6C775;
       --gold-bright: #F7E1A0;
       --gold-deep: #B5923E;
@@ -33,71 +33,26 @@
     }
 
     body {
+      background: radial-gradient(circle at 50% 0%, #121726 0%, #07080B 65%);
       background-color: var(--bg-obsidian);
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 92px;
+      padding-bottom: 84px;
       line-height: 1.5;
     }
 
-    .ambient-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 0%, #111521 0%, #07080B 72%);
-    }
-    .luxury-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(230, 199, 117, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(230, 199, 117, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, #000 35%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, #000 35%, transparent 100%);
-    }
-    .aura {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(75px);
-      will-change: transform;
-      opacity: 0.42;
-    }
-    .aura-1 {
-      width: 280px; height: 280px;
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.34), transparent 70%);
-      top: -80px; right: -50px;
-      animation: floatAura1 14s ease-in-out infinite alternate;
-    }
-    .aura-2 {
-      width: 260px; height: 260px;
-      background: radial-gradient(circle, rgba(148, 163, 184, 0.2), transparent 70%);
-      bottom: 8%; left: -70px;
-      animation: floatAura2 18s ease-in-out infinite alternate;
-    }
-    @keyframes floatAura1 {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-45px, 40px, 0) scale(1.12); }
-    }
-    @keyframes floatAura2 {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(50px, -45px, 0) scale(1.1); }
-    }
-
-    /* Fast Cinematic Intro */
+    /* Ultra-Fast Intro (No Lag) */
     #introSplash {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at 50% 45%, #12151E 0%, #050608 100%);
+      background: #07080B;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.4s ease, visibility 0.4s;
+      transition: opacity 0.25s ease, visibility 0.25s;
     }
     #introSplash.hide {
       opacity: 0;
@@ -105,62 +60,35 @@
       pointer-events: none;
     }
     .intro-emblem-wrap {
-      position: relative;
-      width: 96px;
-      height: 96px;
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #1B2030, #0C0E15);
+      border: 1px solid rgba(247, 225, 160, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 18px;
-    }
-    .intro-ring-outer {
-      position: absolute;
-      inset: 0;
-      border-radius: 28px;
-      border: 1.5px solid rgba(230, 199, 117, 0.3);
-      box-shadow: 0 0 36px rgba(212, 175, 55, 0.2);
-      animation: ringSpin 5s linear infinite;
-    }
-    .intro-ring-inner {
-      position: absolute;
-      inset: 8px;
-      border-radius: 21px;
-      background: linear-gradient(145deg, rgba(28, 32, 44, 0.92), rgba(10, 12, 17, 0.96));
-      border: 1px solid rgba(247, 225, 160, 0.38);
-    }
-    @keyframes ringSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .intro-svg {
-      position: relative;
-      z-index: 2;
-      width: 48px;
-      height: 48px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.2);
     }
     .intro-title {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
-      letter-spacing: 5px;
-      background: linear-gradient(135deg, #FFFFFF 15%, var(--gold-bright) 55%, var(--gold-deep) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: 4px;
+      color: var(--gold-bright);
     }
     .intro-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 3px;
       color: var(--gold-primary);
-      text-transform: uppercase;
-      margin-top: 5px;
+      margin-top: 4px;
     }
 
     .app-shell {
-      position: relative;
-      z-index: 1;
       max-width: 520px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
     }
 
     .topbar {
@@ -169,7 +97,6 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 14px;
-      padding: 4px 2px;
     }
     .brand-group {
       display: flex;
@@ -182,21 +109,18 @@
       height: 38px;
       border-radius: 12px;
       flex-shrink: 0;
-      background: linear-gradient(145deg, rgba(30, 34, 46, 0.95), rgba(13, 15, 22, 0.95));
+      background: linear-gradient(145deg, #1E2332, #0D1017);
       border: 1px solid var(--border-gold);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.14);
     }
     .brand-name {
       font-size: 17px;
       font-weight: 800;
       letter-spacing: 1.5px;
+      color: var(--gold-bright);
       white-space: nowrap;
-      background: linear-gradient(135deg, #FFFFFF 20%, var(--gold-bright) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
     .brand-tagline {
       font-size: 10.5px;
@@ -207,7 +131,7 @@
     .lang-pill {
       display: flex;
       flex-shrink: 0;
-      background: rgba(14, 17, 24, 0.88);
+      background: #0F131C;
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       padding: 3px;
@@ -229,14 +153,12 @@
     }
 
     .vault-card {
-      position: relative;
-      border-radius: 22px;
-      padding: 18px 20px;
+      border-radius: 20px;
+      padding: 18px;
       margin-bottom: 14px;
-      background: linear-gradient(145deg, rgba(24, 28, 39, 0.9) 0%, rgba(11, 13, 19, 0.96) 100%);
+      background: linear-gradient(145deg, #181D2B 0%, #0D1018 100%);
       border: 1px solid var(--border-gold);
-      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
     }
     .vault-top {
       display: flex;
@@ -252,8 +174,8 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--emerald);
-      background: rgba(52, 211, 153, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.24);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
       padding: 4px 10px;
       border-radius: 99px;
     }
@@ -261,7 +183,6 @@
       width: 6px; height: 6px;
       border-radius: 50%;
       background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
     }
     .vault-balance-row {
       display: flex;
@@ -276,11 +197,10 @@
       color: #090A0D;
       border: none;
       padding: 11px 16px;
-      border-radius: 13px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 22px -6px rgba(212, 175, 55, 0.55);
       white-space: nowrap;
     }
 
@@ -288,12 +208,10 @@
     .search-input {
       width: 100%;
       background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
-      padding: 11px 16px;
-      border-radius: 14px;
+      padding: 11px 15px;
+      border-radius: 13px;
       font-size: 13.5px;
       outline: none;
     }
@@ -304,10 +222,10 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: rgba(13, 15, 22, 0.88);
+      background: #0E121B;
       border: 1px solid var(--border-subtle);
       padding: 5px;
-      border-radius: 15px;
+      border-radius: 14px;
       margin-bottom: 14px;
     }
     .tab-btn {
@@ -317,7 +235,7 @@
       font-size: 13px;
       font-weight: 700;
       padding: 9px 6px;
-      border-radius: 11px;
+      border-radius: 10px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -326,45 +244,26 @@
       border: 1px solid var(--border-gold);
     }
 
-    /* 3-Column Animated Icon Grid */
+    /* Smooth, Zero-Glitch 3-Column Icon Grid */
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      align-items: stretch;
     }
 
     .app-tile {
       position: relative;
-      background: linear-gradient(160deg, rgba(22, 26, 36, 0.88) 0%, rgba(12, 14, 21, 0.94) 100%);
+      background: linear-gradient(165deg, #161B27 0%, #0E1119 100%);
       border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 13px 8px 11px;
+      border-radius: 17px;
+      padding: 12px 7px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
-    }
-
-    .app-tile::before {
-      content: '';
-      position: absolute;
-      top: -60%;
-      left: -60%;
-      width: 220%;
-      height: 220%;
-      background: conic-gradient(from 0deg, transparent 0%, rgba(230, 199, 117, 0.14) 20%, transparent 40%);
-      animation: tileAmbientSpin 8s linear infinite;
-      pointer-events: none;
-      opacity: 0.55;
-    }
-
-    @keyframes tileAmbientSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      transform: translateZ(0);
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
     }
 
     .app-tile:active {
@@ -373,61 +272,49 @@
 
     .app-tile.selected {
       border-color: var(--gold-primary);
-      background: linear-gradient(160deg, rgba(34, 30, 22, 0.95) 0%, rgba(14, 15, 22, 0.98) 100%);
-      box-shadow: 0 10px 26px -8px rgba(212, 175, 55, 0.45), inset 0 0 16px rgba(230, 199, 117, 0.12);
+      background: linear-gradient(165deg, #242118 0%, #11141E 100%);
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.22);
     }
 
     .app-tile.selected::after {
       content: '';
       position: absolute;
       bottom: 0;
-      left: 22%;
-      right: 22%;
+      left: 24%;
+      right: 24%;
       height: 3px;
       border-radius: 99px;
-      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--gold-deep));
+      background: var(--gold-bright);
     }
 
     .tile-logo-wrap {
-      position: relative;
-      z-index: 1;
       width: 56px;
       height: 56px;
       border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 9px;
-      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.75);
-      animation: logoFloat 3.4s ease-in-out infinite;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
       overflow: hidden;
+      transition: transform 0.18s ease;
     }
 
-    .app-tile:nth-child(3n+2) .tile-logo-wrap { animation-delay: 0.55s; }
-    .app-tile:nth-child(3n) .tile-logo-wrap { animation-delay: 1.1s; }
-
-    @keyframes logoFloat {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-3.5px) scale(1.04); }
+    .app-tile.selected .tile-logo-wrap {
+      transform: scale(1.06);
     }
 
-    .tile-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 16px;
-    }
-
+    .tile-logo-wrap img,
     .tile-logo-wrap svg {
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
+      border-radius: 16px;
     }
 
     .tile-name {
-      position: relative;
-      z-index: 1;
-      font-size: 12px;
+      font-size: 11.8px;
       font-weight: 700;
       color: var(--text-main);
       line-height: 1.3;
@@ -435,18 +322,16 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      min-height: 31px;
+      min-height: 30px;
       margin-bottom: 5px;
     }
 
     .tile-price {
-      position: relative;
-      z-index: 1;
       font-size: 10.5px;
       font-weight: 700;
       color: var(--gold-primary);
       background: rgba(230, 199, 117, 0.1);
-      border: 1px solid rgba(230, 199, 117, 0.22);
+      border: 1px solid rgba(230, 199, 117, 0.24);
       padding: 2px 7px;
       border-radius: 99px;
       white-space: nowrap;
@@ -455,17 +340,11 @@
     /* Inline Accordion Drawer Directly Under Selected Row */
     .inline-drawer {
       grid-column: 1 / -1;
-      background: linear-gradient(165deg, rgba(20, 24, 34, 0.96) 0%, rgba(10, 12, 18, 0.98) 100%);
+      background: #131824;
       border: 1px solid var(--border-gold);
-      border-radius: 18px;
+      border-radius: 17px;
       padding: 12px;
-      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.9);
-      animation: drawerExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes drawerExpand {
-      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
     }
 
     .drawer-header {
@@ -486,8 +365,8 @@
     }
 
     .drawer-mini-logo {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       overflow: hidden;
       flex-shrink: 0;
@@ -515,7 +394,7 @@
     }
 
     .drawer-close-btn {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
       width: 28px;
@@ -533,12 +412,12 @@
       gap: 8px;
     }
 
-    .items-list { display: flex; flex-direction: column; gap: 10px; }
+    .items-list { display: flex; flex-direction: column; gap: 9px; }
     .item-card {
-      background: rgba(14, 17, 25, 0.92);
+      background: #0D111A;
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 11px 13px;
+      border-radius: 13px;
+      padding: 11px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -560,12 +439,12 @@
     .item-meta { font-size: 11px; color: var(--text-muted); }
     .item-right { text-align: end; flex-shrink: 0; }
     .price-iqd { font-size: 14px; font-weight: 800; color: #FFFFFF; }
-    .price-usdt { font-size: 11px; font-weight: 700; color: var(--gold-primary); margin-bottom: 5px; }
+    .price-usdt { font-size: 11px; font-weight: 700; color: var(--gold-primary); margin-bottom: 4px; }
     .btn-buy-sm {
-      background: linear-gradient(135deg, rgba(247, 225, 160, 0.2), rgba(230, 199, 117, 0.12));
+      background: rgba(230, 199, 117, 0.16);
       color: var(--gold-bright);
       border: 1px solid var(--border-gold);
-      padding: 5px 14px;
+      padding: 6px 14px;
       border-radius: 9px;
       font-size: 11.5px;
       font-weight: 800;
@@ -577,9 +456,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(3, 4, 6, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(4, 6, 10, 0.88);
       padding: 20px;
       align-items: center;
       justify-content: center;
@@ -588,16 +465,16 @@
     .modal-panel {
       width: 100%;
       max-width: 410px;
-      background: linear-gradient(160deg, #131620 0%, #0A0C11 100%);
+      background: #131722;
       border: 1px solid var(--border-gold);
-      border-radius: 22px;
-      padding: 22px;
+      border-radius: 20px;
+      padding: 20px;
     }
     .modal-heading { font-size: 17px; font-weight: 800; color: var(--gold-bright); margin-bottom: 12px; }
     .modal-info {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px dashed rgba(230, 199, 117, 0.32);
-      border-radius: 13px;
+      background: #090B10;
+      border: 1px dashed rgba(230, 199, 117, 0.35);
+      border-radius: 12px;
       padding: 12px 14px;
       font-size: 13px;
       color: var(--platinum);
@@ -606,7 +483,7 @@
     }
     .field-input {
       width: 100%;
-      background: rgba(7, 8, 11, 0.9);
+      background: #080A0E;
       border: 1px solid var(--border-subtle);
       color: #FFFFFF;
       padding: 12px 14px;
@@ -618,11 +495,11 @@
     .field-input:focus { border-color: var(--gold-primary); }
     .modal-actions { display: flex; gap: 10px; }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-subtle);
       color: var(--text-muted);
       padding: 11px 16px;
-      border-radius: 13px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -631,30 +508,15 @@
 </head>
 <body>
 
-  <!-- Fast Cinematic Intro -->
+  <!-- Ultra-Fast Intro -->
   <div id="introSplash">
     <div class="intro-emblem-wrap">
-      <div class="intro-ring-outer"></div>
-      <div class="intro-ring-inner"></div>
-      <svg class="intro-svg" viewBox="0 0 64 64" fill="none">
-        <defs>
-          <linearGradient id="goldGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFF5D6"/>
-            <stop offset="50%" stop-color="#E6C775"/>
-            <stop offset="100%" stop-color="#B5923E"/>
-          </linearGradient>
-        </defs>
-        <path d="M10 48V18L22 33L34 18V48M41 20H55L45 48" stroke="url(#goldGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <path d="M10 48V18L22 33L34 18V48M41 20H55L45 48" stroke="#F7E1A0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
     <div class="intro-title">M7 VAULT</div>
     <div class="intro-sub">DIGITAL CONCIERGE</div>
-  </div>
-
-  <div class="ambient-canvas">
-    <div class="luxury-grid"></div>
-    <div class="aura aura-1"></div>
-    <div class="aura aura-2"></div>
   </div>
 
   <div class="app-shell">
