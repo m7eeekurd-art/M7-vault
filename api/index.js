@@ -13,7 +13,7 @@ const {
 
 const SUPPLIER_BASE = 'https://api.g2bulk.com/v1';
 const IQD_RATE = 1700;
-const PROFIT_IQD = 400; // قازانجێ جێگیرێ 400 دینار ل سەر هەر بەرهەمەکی
+const PROFIT_IQD = 400;
 
 let cachedDb = null;
 async function connectDB() {
@@ -52,9 +52,16 @@ const DepositSchema = new mongoose.Schema({
   status: { type: String, default: 'pending' }
 }, { timestamps: true });
 
+const CatalogCacheSchema = new mongoose.Schema({
+  key: { type: String, unique: true, required: true },
+  items: { type: Array, default: [] },
+  updatedAt: { type: Date, default: Date.now }
+});
+
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
 const Order = mongoose.models.Order || mongoose.model('Order', OrderSchema);
 const Deposit = mongoose.models.Deposit || mongoose.model('Deposit', DepositSchema);
+const CatalogCache = mongoose.models.CatalogCache || mongoose.model('CatalogCache', CatalogCacheSchema);
 
 async function sendTgMessage(chatId, text, replyMarkup = null) {
   if (!BOT_TOKEN || !chatId) return;
@@ -67,7 +74,6 @@ async function sendTgMessage(chatId, text, replyMarkup = null) {
   }).catch(() => {});
 }
 
-// دەرئێخستنا TikTok، GTA، و بەرنامێن لایڤ و چاتێ وەکی Bigo Live
 const BLOCKED_KEYWORDS = [
   'tiktok', 'tik tok',
   'gta', 'grand theft auto', 'rockstar', 'shark card',
@@ -92,76 +98,87 @@ function isUnavailable(obj) {
 }
 
 const BRAND_MAP = [
-  { key: 'pubg mobile', groupKey: 'pubgm', icon: '🎯', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
-  { key: 'pubg', groupKey: 'pubgm', icon: '🎯', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
-  { key: 'free fire', groupKey: 'freefire', icon: '🔥', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
-  { key: 'mobile legends', groupKey: 'mlbb', icon: '⚔️', ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' },
-  { key: 'call of duty', groupKey: 'codm', icon: '🎖️', ar: 'نقاط كول أوف ديوتي', ku: 'پۆینتێن کۆڵ ئۆف دیوتی', en: 'Call of Duty' },
-  { key: 'valorant', groupKey: 'valorant', icon: '⚡', ar: 'نقاط فالورانت', ku: 'پۆینتێن ڤالۆرانت', en: 'Valorant' },
-  { key: 'genshin', groupKey: 'genshin', icon: '✨', ar: 'كريستال غينشن إمباكت', ku: 'کریستالێن گێنشین ئیمپاکت', en: 'Genshin Impact' },
-  { key: 'honor of kings', groupKey: 'hok', icon: '👑', ar: 'توكنز أونر أوف كينغز', ku: 'تۆکنێن ئۆنەر ئۆف کینگز', en: 'Honor of Kings' },
-  { key: '8 ball pool', groupKey: '8ball', icon: '🎱', ar: 'كوينز 8 بول بول', ku: 'کۆینێن 8 بۆڵ پووڵ', en: '8 Ball Pool' },
-  { key: 'ea sports fc', groupKey: 'eafc', icon: '⚽', ar: 'نقاط فيفا FC', ku: 'پۆینتێن فیفا FC', en: 'EA Sports FC' },
-  { key: 'fifa', groupKey: 'eafc', icon: '⚽', ar: 'نقاط فيفا', ku: 'پۆینتێن فیفا', en: 'FIFA' },
-  { key: 'google play', groupKey: 'gplay', icon: '▶️', ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play Cards' },
-  { key: 'playstation', groupKey: 'psn', icon: '🎮', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation Cards' },
-  { key: 'psn', groupKey: 'psn', icon: '🎮', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation Cards' },
-  { key: 'steam', groupKey: 'steam', icon: '🖥️', ar: 'بطاقات ستيم', ku: 'کارتێن ستیم', en: 'Steam Cards' },
-  { key: 'apple', groupKey: 'apple', icon: '🍎', ar: 'بطاقات آبل آيتونز', ku: 'کارتێن ئەپڵ ئایتونز', en: 'Apple iTunes Cards' },
-  { key: 'itunes', groupKey: 'apple', icon: '🍎', ar: 'بطاقات آيتونز', ku: 'کارتێن ئایتونز', en: 'Apple iTunes Cards' },
-  { key: 'razer gold', groupKey: 'razer', icon: '💎', ar: 'بطاقات ريزر جولد', ku: 'کارتێن ڕەیزەر گۆڵد', en: 'Razer Gold Cards' },
-  { key: 'roblox', groupKey: 'roblox', icon: '🟥', ar: 'بطاقات روبلوكس', ku: 'کارتێن ڕۆبلۆکس', en: 'Roblox Cards' },
-  { key: 'xbox', groupKey: 'xbox', icon: '❎', ar: 'بطاقات إكس بوكس', ku: 'کارتێن ئێکس بۆکس', en: 'Xbox Cards' },
-  { key: 'nintendo', groupKey: 'nintendo', icon: '🕹️', ar: 'بطاقات نينتندو', ku: 'کارتێن نینتێندۆ', en: 'Nintendo Cards' },
-  { key: 'netflix', groupKey: 'netflix', icon: '🎬', ar: 'بطاقات نتفليكس', ku: 'کارتێن نێتفلیکس', en: 'Netflix Cards' },
-  { key: 'spotify', groupKey: 'spotify', icon: '🎵', ar: 'بطاقات سبوتيفاي', ku: 'کارتێن سپۆتیفای', en: 'Spotify Cards' }
+  { key: 'pubg mobile', groupKey: 'pubgm', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
+  { key: 'pubg', groupKey: 'pubgm', ar: 'شدات ببجي', ku: 'شەحنا پەبجی', en: 'PUBG Mobile' },
+  { key: 'free fire', groupKey: 'freefire', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
+  { key: 'freefire', groupKey: 'freefire', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
+  { key: 'mobile legends', groupKey: 'mlbb', ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' },
+  { key: 'call of duty', groupKey: 'codm', ar: 'نقاط كول أوف ديوتي', ku: 'پۆینتێن کۆڵ ئۆف دیوتی', en: 'Call of Duty' },
+  { key: 'valorant', groupKey: 'valorant', ar: 'نقاط فالورانت', ku: 'پۆینتێن ڤالۆرانت', en: 'Valorant' },
+  { key: 'genshin', groupKey: 'genshin', ar: 'كريستال غينشن إمباكت', ku: 'کریستالێن گێنشین ئیمپاکت', en: 'Genshin Impact' },
+  { key: 'honor of kings', groupKey: 'hok', ar: 'توكنز أونر أوف كينغز', ku: 'تۆکنێن ئۆنەر ئۆف کینگز', en: 'Honor of Kings' },
+  { key: 'farlight', groupKey: 'farlight', ar: 'جواهر فارلايت 84', ku: 'گەوهەرێن فارلایت 84', en: 'Farlight 84' },
+  { key: 'magic chess', groupKey: 'magicchess', ar: 'ماجيك تشيس', ku: 'ماجیک چێس', en: 'Magic Chess' },
+  { key: 'clash of clans', groupKey: 'coc', ar: 'جواهر كلاش أوف كلانس', ku: 'گەوهەرێن کلاش ئۆف کلانس', en: 'Clash of Clans' },
+  { key: 'clash royale', groupKey: 'clashroyale', ar: 'جواهر كلاش رويال', ku: 'گەوهەرێن کلاش ڕۆیاڵ', en: 'Clash Royale' },
+  { key: 'brawl stars', groupKey: 'brawlstars', ar: 'جواهر براول ستارز', ku: 'گەوهەرێن براوڵ ستارز', en: 'Brawl Stars' },
+  { key: '8 ball pool', groupKey: '8ball', ar: 'كوينز 8 بول بول', ku: 'کۆینێن 8 بۆڵ پووڵ', en: '8 Ball Pool' },
+  { key: 'ea sports fc', groupKey: 'eafc', ar: 'نقاط فيفا FC', ku: 'پۆینتێن فیفا FC', en: 'EA Sports FC' },
+  { key: 'fifa', groupKey: 'eafc', ar: 'نقاط فيفا', ku: 'پۆینتێن فیفا', en: 'FIFA' },
+  { key: 'efootball', groupKey: 'efootball', ar: 'كوينز إي فوتبول', ku: 'کۆینێن ئی فووتبۆڵ', en: 'eFootball' },
+  { key: 'blood strike', groupKey: 'bloodstrike', ar: 'ذهب بلود سترايك', ku: 'زێڕێ بلود سترایک', en: 'Blood Strike' },
+  { key: 'arena breakout', groupKey: 'arenabreakout', ar: 'سندات أرينا بريك أوت', ku: 'بۆندێن ئارینا برەیک ئاوت', en: 'Arena Breakout' },
+  { key: 'delta force', groupKey: 'deltaforce', ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' },
+  { key: 'wild rift', groupKey: 'wildrift', ar: 'وايلد كورز ليج أوف ليجندز', ku: 'وایلد کۆرز', en: 'Wild Rift' },
+  { key: 'league of legends', groupKey: 'lol', ar: 'نقاط ليج أوف ليجندز', ku: 'پۆینتێن لیگ ئۆف لێجێندز', en: 'League of Legends' },
+  { key: 'google play', groupKey: 'gplay', ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' },
+  { key: 'playstation', groupKey: 'psn', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' },
+  { key: 'psn', groupKey: 'psn', ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' },
+  { key: 'steam', groupKey: 'steam', ar: 'بطاقات ستيم', ku: 'کارتێن ستیم', en: 'Steam' },
+  { key: 'apple', groupKey: 'apple', ar: 'بطاقات آبل آيتونز', ku: 'کارتێن ئەپڵ ئایتونز', en: 'Apple iTunes' },
+  { key: 'itunes', groupKey: 'apple', ar: 'بطاقات آيتونز', ku: 'کارتێن ئایتونز', en: 'Apple iTunes' },
+  { key: 'razer gold', groupKey: 'razer', ar: 'بطاقات ريزر جولد', ku: 'کارتێن ڕەیزەر گۆڵد', en: 'Razer Gold' },
+  { key: 'roblox', groupKey: 'roblox', ar: 'بطاقات روبلوكس', ku: 'کارتێن ڕۆبلۆکس', en: 'Roblox' },
+  { key: 'xbox', groupKey: 'xbox', ar: 'بطاقات إكس بوكس', ku: 'کارتێن ئێکس بۆکس', en: 'Xbox' },
+  { key: 'nintendo', groupKey: 'nintendo', ar: 'بطاقات نينتندو', ku: 'کارتێن نینتێندۆ', en: 'Nintendo' },
+  { key: 'netflix', groupKey: 'netflix', ar: 'بطاقات نتفليكس', ku: 'کارتێن نێتفلیکس', en: 'Netflix' },
+  { key: 'spotify', groupKey: 'spotify', ar: 'بطاقات سبوتيفاي', ku: 'کارتێن سپۆتیفای', en: 'Spotify' },
+  { key: 'discord', groupKey: 'discord', ar: 'ديسكورد نيترو', ku: 'دیسکۆرد نایترۆ', en: 'Discord' }
 ];
 
-function classifyAndTranslate(rawTitle, fallbackGroup, defaultIcon) {
-  const clean = String(rawTitle || '').trim();
-  const lower = clean.toLowerCase();
+function classifyAndTranslate(baseName, packageSuffix, fallbackGroup) {
+  const cleanBase = String(baseName || '').trim();
+  const cleanPkg = String(packageSuffix || '').trim();
+  const fullClean = cleanPkg ? `${cleanBase} ${cleanPkg}` : cleanBase;
+  const lower = fullClean.toLowerCase();
+
   for (const b of BRAND_MAP) {
     if (lower.includes(b.key)) {
       const regex = new RegExp(b.key, 'ig');
-      const suffix = clean.replace(regex, '').replace(/^[\s\-:|]+/, '').trim();
-      const tail = suffix ? ` ${suffix}` : '';
+      const extra = cleanBase.replace(regex, '').replace(/^[\s\-:|]+/, '').trim();
+      const tail = [extra, cleanPkg].filter(Boolean).join(' ').trim();
+      const suffixText = tail ? ` ${tail}` : '';
       return {
         groupId: b.groupKey,
-        icon: b.icon,
         groupTitle: { ar: b.ar, ku: b.ku, en: b.en },
         itemTitle: {
-          ar: `${b.ar}${tail}`,
-          ku: `${b.ku}${tail}`,
-          en: `${b.en}${tail}`
+          ar: `${b.ar}${suffixText}`,
+          ku: `${b.ku}${suffixText}`,
+          en: `${b.en}${suffixText}`
         }
       };
     }
   }
-  const baseGroup = fallbackGroup || clean.split(/\s+/)[0].toLowerCase();
+
+  const baseGroup = String(fallbackGroup || cleanBase.toLowerCase().replace(/[^a-z0-9]+/g, '_'));
   return {
     groupId: baseGroup,
-    icon: defaultIcon,
-    groupTitle: { ar: clean, ku: clean, en: clean },
-    itemTitle: { ar: clean, ku: clean, en: clean }
+    groupTitle: { ar: cleanBase, ku: cleanBase, en: cleanBase },
+    itemTitle: { ar: fullClean, ku: fullClean, en: fullClean }
   };
 }
 
-let catalogCache = { time: 0, items: [] };
+let memoryCatalog = { time: 0, items: [] };
+let refreshPromise = null;
 
-async function getLiveCatalog() {
-  const now = Date.now();
-  if (catalogCache.items.length && now - catalogCache.time < 5 * 60 * 1000) {
-    return catalogCache.items;
-  }
-
+async function fetchSupplierCatalog() {
   const headers = G2BULK_API_KEY ? { 'X-API-Key': G2BULK_API_KEY } : {};
   const allItems = [];
 
   try {
-    // ١. هەموو یاریێن شەحنا ب Player ID
     const gamesRes = await fetch(`${SUPPLIER_BASE}/games`, {
       headers,
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(4000)
     });
     const gamesData = await gamesRes.json();
 
@@ -174,7 +191,7 @@ async function getLiveCatalog() {
         validGames.map(async g => {
           const cRes = await fetch(`${SUPPLIER_BASE}/games/${encodeURIComponent(g.code)}/catalogue`, {
             headers,
-            signal: AbortSignal.timeout(4500)
+            signal: AbortSignal.timeout(3500)
           });
           const cData = await cRes.json();
           return { game: g, catalogues: cData?.catalogues || [] };
@@ -184,6 +201,8 @@ async function getLiveCatalog() {
       for (const r of catResults) {
         if (r.status !== 'fulfilled') continue;
         const { game, catalogues } = r.value;
+        const logoUrl = game.image || game.icon || game.logo || game.thumbnail || '';
+
         for (const c of catalogues) {
           if (isUnavailable(c) || isBlockedProduct(c.name)) continue;
           const baseCost = Number(c.amount);
@@ -191,15 +210,14 @@ async function getLiveCatalog() {
 
           const sellIQD = Math.round(baseCost * IQD_RATE) + PROFIT_IQD;
           const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
-          const rawLabel = `${game.name} ${c.name}`;
-          const meta = classifyAndTranslate(rawLabel, game.code, '🎮');
+          const meta = classifyAndTranslate(game.name, c.name, game.code);
 
           allItems.push({
             id: `game___${game.code}___${c.name}`,
             orderKind: 'game',
             category: 'games',
             groupId: meta.groupId,
-            icon: meta.icon,
+            logoUrl,
             groupTitle: meta.groupTitle,
             gameCode: game.code,
             catalogueName: c.name,
@@ -213,10 +231,9 @@ async function getLiveCatalog() {
       }
     }
 
-    // ٢. هەموو کارت و ڤاوچەرێن دیجیتاڵی یێن بەردەست
     const prodRes = await fetch(`${SUPPLIER_BASE}/products`, {
       headers,
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(4000)
     });
     const prodData = await prodRes.json();
     const rawProducts = Array.isArray(prodData?.products)
@@ -234,14 +251,15 @@ async function getLiveCatalog() {
 
       const sellIQD = Math.round(baseCost * IQD_RATE) + PROFIT_IQD;
       const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
-      const meta = classifyAndTranslate(pName, p.category_name, '💳');
+      const logoUrl = p.image || p.icon || p.logo || p.thumbnail || '';
+      const meta = classifyAndTranslate(pName, '', p.category_name);
 
       allItems.push({
         id: `card___${p.id}`,
         orderKind: 'card',
         category: 'cards',
         groupId: meta.groupId,
-        icon: meta.icon,
+        logoUrl,
         groupTitle: meta.groupTitle,
         supplierProductId: p.id,
         name: meta.itemTitle,
@@ -255,25 +273,26 @@ async function getLiveCatalog() {
 
   if (!allItems.length) {
     const starter = [
-      { kind: 'game', cat: 'games', code: 'pubgm', cName: '60 UC', title: 'PUBG Mobile 60 UC', cost: 0.88, pid: true },
-      { kind: 'game', cat: 'games', code: 'pubgm', cName: '120 UC', title: 'PUBG Mobile 120 UC', cost: 1.75, pid: true },
-      { kind: 'game', cat: 'games', code: 'pubgm', cName: '325 UC', title: 'PUBG Mobile 325 UC', cost: 4.45, pid: true },
-      { kind: 'game', cat: 'games', code: 'pubgm', cName: '660 UC', title: 'PUBG Mobile 660 UC', cost: 8.85, pid: true },
-      { kind: 'game', cat: 'games', code: 'freefire', cName: '100 Diamonds', title: 'Free Fire 100 Diamonds', cost: 0.90, pid: true },
-      { kind: 'card', cat: 'cards', pId: 'steam-5', title: 'Steam $5 Global', cost: 4.90, pid: false },
-      { kind: 'card', cat: 'cards', pId: 'gplay-10', title: 'Google Play $10 US', cost: 9.10, pid: false },
-      { kind: 'card', cat: 'cards', pId: 'psn-10', title: 'PlayStation $10 US', cost: 9.20, pid: false }
+      { kind: 'game', cat: 'games', code: 'pubgm', gName: 'PUBG Mobile', cName: '60 UC', cost: 0.88, pid: true },
+      { kind: 'game', cat: 'games', code: 'pubgm', gName: 'PUBG Mobile', cName: '325 UC', cost: 4.45, pid: true },
+      { kind: 'game', cat: 'games', code: 'pubgm', gName: 'PUBG Mobile', cName: '660 UC', cost: 8.85, pid: true },
+      { kind: 'game', cat: 'games', code: 'freefire', gName: 'Free Fire', cName: '100 Diamonds', cost: 0.90, pid: true },
+      { kind: 'game', cat: 'games', code: 'mlbb', gName: 'Mobile Legends', cName: '86 Diamonds', cost: 1.25, pid: true },
+      { kind: 'game', cat: 'games', code: 'codm', gName: 'Call of Duty', cName: '80 CP', cost: 0.95, pid: true },
+      { kind: 'card', cat: 'cards', pId: 'gplay-10', gName: 'Google Play $10 US', cName: '', cost: 9.10, pid: false },
+      { kind: 'card', cat: 'cards', pId: 'psn-10', gName: 'PlayStation $10 US', cName: '', cost: 9.20, pid: false },
+      { kind: 'card', cat: 'cards', pId: 'steam-5', gName: 'Steam $5 Global', cName: '', cost: 4.90, pid: false }
     ];
     for (const s of starter) {
       const sellIQD = Math.round(s.cost * IQD_RATE) + PROFIT_IQD;
       const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
-      const meta = classifyAndTranslate(s.title, s.code, s.kind === 'game' ? '🎮' : '💳');
+      const meta = classifyAndTranslate(s.gName, s.cName, s.code);
       allItems.push({
         id: s.kind === 'game' ? `game___${s.code}___${s.cName}` : `card___${s.pId}`,
         orderKind: s.kind,
         category: s.cat,
         groupId: meta.groupId,
-        icon: meta.icon,
+        logoUrl: '',
         groupTitle: meta.groupTitle,
         gameCode: s.code,
         catalogueName: s.cName,
@@ -287,10 +306,40 @@ async function getLiveCatalog() {
     }
   }
 
-  // تەرتیبا دەقیق: ژ ئەرزانترین بۆ گرانترین
   allItems.sort((a, b) => a.sellIQD - b.sellIQD);
-  catalogCache = { time: now, items: allItems };
+  memoryCatalog = { time: Date.now(), items: allItems };
+  await CatalogCache.findOneAndUpdate(
+    { key: 'main' },
+    { items: allItems, updatedAt: new Date() },
+    { upsert: true }
+  ).catch(() => {});
+
   return allItems;
+}
+
+function triggerBackgroundRefresh() {
+  if (refreshPromise) return;
+  refreshPromise = fetchSupplierCatalog().finally(() => {
+    refreshPromise = null;
+  });
+}
+
+async function getLiveCatalog() {
+  const now = Date.now();
+  if (memoryCatalog.items.length && now - memoryCatalog.time < 5 * 60 * 1000) {
+    return memoryCatalog.items;
+  }
+
+  const dbCache = await CatalogCache.findOne({ key: 'main' }).lean().catch(() => null);
+  if (dbCache && Array.isArray(dbCache.items) && dbCache.items.length) {
+    memoryCatalog = { time: new Date(dbCache.updatedAt).getTime(), items: dbCache.items };
+    if (now - memoryCatalog.time >= 5 * 60 * 1000) {
+      triggerBackgroundRefresh();
+    }
+    return dbCache.items;
+  }
+
+  return await fetchSupplierCatalog();
 }
 
 // 1. Initialize Store & User
@@ -305,8 +354,11 @@ app.post('/api/init', async (req, res) => {
       user = await User.create({ tgId: safeTgId, name: name || 'User', username: username || '' });
     }
 
-    const catalog = await getLiveCatalog();
-    const orders = await Order.find({ tgId: safeTgId }).sort({ createdAt: -1 }).limit(20);
+    const [catalog, orders] = await Promise.all([
+      getLiveCatalog(),
+      Order.find({ tgId: safeTgId }).sort({ createdAt: -1 }).limit(20).lean()
+    ]);
+
     res.json({ user, catalog, orders, rate: IQD_RATE });
   } catch (err) {
     res.status(500).json({ error: err.message });
