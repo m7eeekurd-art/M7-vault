@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V9';
+const CACHE_KEY = 'M7_VAULT_CACHE_V10';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -17,17 +17,17 @@ const GAME_POPULARITY = {
   codm: 5,
   mlbb: 6,
   eafc: 7,
-  efootball: 8,
-  valorant: 9,
-  genshin: 10,
-  hok: 11,
-  coc: 12,
-  brawlstars: 13,
-  bloodstrike: 14,
-  arenabreakout: 15,
-  clashroyale: 16,
-  magicchess: 17,
-  farlight: 18,
+  valorant: 8,
+  farlight: 9,
+  efootball: 10,
+  genshin: 11,
+  hok: 12,
+  coc: 13,
+  brawlstars: 14,
+  bloodstrike: 15,
+  arenabreakout: 16,
+  clashroyale: 17,
+  magicchess: 18,
   nikke: 19,
   crossfire: 20,
   goldenspatula: 21,
@@ -53,12 +53,15 @@ const CARD_POPULARITY = {
 };
 
 const DEFAULT_CATALOG = [
-  { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پوبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پوبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 1896, sellUSD: 1.12, needsPlayerId: true },
-  { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 1930, sellUSD: 1.14, needsPlayerId: true },
-  { id: 'game___8ball___20000 Coins', orderKind: 'game', category: 'games', groupId: '8ball', groupTitle: { ar: 'كوينز 8 بول بول', ku: 'کۆینێن بلیارد 8 Ball', en: '8 Ball Pool' }, name: { ar: 'كوينز 8 بول بول 20,000 Coins', ku: 'کۆینێن بلیارد 20,000 Coins', en: '8 Ball Pool 20,000 Coins' }, sellIQD: 1850, sellUSD: 1.09, needsPlayerId: true },
-  { id: 'game___deltaforce___60 Coins', orderKind: 'game', category: 'games', groupId: 'deltaforce', groupTitle: { ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' }, name: { ar: 'كوينز دلتا فورس 60 Coins', ku: 'کۆینێن دێلتا فۆرس 60 Coins', en: 'Delta Force 60 Coins' }, sellIQD: 1890, sellUSD: 1.11, needsPlayerId: true },
-  { id: 'game___codm___80 CP', orderKind: 'game', category: 'games', groupId: 'codm', groupTitle: { ar: 'نقاط كول أوف ديوتي', ku: 'پۆینتێن کۆڵ ئۆف دیوتی', en: 'Call of Duty' }, name: { ar: 'نقاط كول أوف ديوتي 80 CP', ku: 'پۆینتێن کۆڵ ئۆف دیوتی 80 CP', en: 'Call of Duty 80 CP' }, sellIQD: 1950, sellUSD: 1.15, needsPlayerId: true },
-  { id: 'game___mlbb___86 Diamonds', orderKind: 'game', category: 'games', groupId: 'mlbb', groupTitle: { ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' }, name: { ar: 'ماس موبايل ليجند 86 Diamonds', ku: 'ئەلماسێن مۆبایل لێجێند 86 Diamonds', en: 'Mobile Legends 86 Diamonds' }, sellIQD: 2525, sellUSD: 1.49, needsPlayerId: true },
+  { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پوبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پوبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 973, sellUSD: 0.57, needsPlayerId: true },
+  { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 487, sellUSD: 0.29, needsPlayerId: true },
+  { id: 'game___8ball___20000 Coins', orderKind: 'game', category: 'games', groupId: '8ball', groupTitle: { ar: 'كوينز 8 بول بول', ku: 'کۆینێن بلیارد 8 Ball', en: '8 Ball Pool' }, name: { ar: 'كوينز 8 بول بول 20,000 Coins', ku: 'کۆینێن بلیارد 20,000 Coins', en: '8 Ball Pool 20,000 Coins' }, sellIQD: 2290, sellUSD: 1.35, needsPlayerId: true },
+  { id: 'game___deltaforce___60 Coins', orderKind: 'game', category: 'games', groupId: 'deltaforce', groupTitle: { ar: 'كوينز دلتا فورس', ku: 'کۆینێن دێلتا فۆرس', en: 'Delta Force' }, name: { ar: 'كوينز دلتا فورس 60 Coins', ku: 'کۆینێن دێلتا فۆرس 60 Coins', en: 'Delta Force 60 Coins' }, sellIQD: 781, sellUSD: 0.46, needsPlayerId: true },
+  { id: 'game___codm___80 CP', orderKind: 'game', category: 'games', groupId: 'codm', groupTitle: { ar: 'نقاط كول أوف ديوتي', ku: 'پۆینتێن کۆڵ ئۆف دیوتی', en: 'Call of Duty' }, name: { ar: 'نقاط كول أوف ديوتي 80 CP', ku: 'پۆینتێن کۆڵ ئۆف دیوتی 80 CP', en: 'Call of Duty 80 CP' }, sellIQD: 2360, sellUSD: 1.39, needsPlayerId: true },
+  { id: 'game___mlbb___86 Diamonds', orderKind: 'game', category: 'games', groupId: 'mlbb', groupTitle: { ar: 'ماس موبايل ليجند', ku: 'ئەلماسێن مۆبایل لێجێند', en: 'Mobile Legends' }, name: { ar: 'ماس موبايل ليجند 86 Diamonds', ku: 'ئەلماسێن مۆبایل لێجێند 86 Diamonds', en: 'Mobile Legends 86 Diamonds' }, sellIQD: 556, sellUSD: 0.33, needsPlayerId: true },
+  { id: 'game___eafc___100 Points', orderKind: 'game', category: 'games', groupId: 'eafc', groupTitle: { ar: 'نقاط فيفا EA FC', ku: 'پۆینتێن فیفا EA FC', en: 'EA Sports FC' }, name: { ar: 'نقاط فيفا EA FC 100', ku: 'پۆینتێن فیفا EA FC 100', en: 'EA Sports FC 100' }, sellIQD: 1950, sellUSD: 1.15, needsPlayerId: true },
+  { id: 'game___valorant___125 VP', orderKind: 'game', category: 'games', groupId: 'valorant', groupTitle: { ar: 'نقاط فالورانت', ku: 'پۆینتێن ڤالۆرانت', en: 'Valorant' }, name: { ar: 'نقاط فالورانت 125 VP', ku: 'پۆینتێن ڤالۆرانت 125 VP', en: 'Valorant 125 VP' }, sellIQD: 2450, sellUSD: 1.44, needsPlayerId: true },
+  { id: 'game___farlight___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'farlight', groupTitle: { ar: 'جواهر فارلايت 84', ku: 'گەوهەرێن فارلایت 84', en: 'Farlight 84' }, name: { ar: 'جواهر فارلايت 84 100', ku: 'گەوهەرێن فارلایت 84 100', en: 'Farlight 84 100' }, sellIQD: 1850, sellUSD: 1.09, needsPlayerId: true },
   { id: 'card___gplay-10', orderKind: 'card', category: 'cards', groupId: 'gplay', groupTitle: { ar: 'بطاقات جوجل بلاي', ku: 'کارتێن گۆگل پلەی', en: 'Google Play' }, name: { ar: 'بطاقات جوجل بلاي $10 US', ku: 'کارتێن گۆگل پلەی $10 US', en: 'Google Play $10 US' }, sellIQD: 16380, sellUSD: 9.64, needsPlayerId: false },
   { id: 'card___apple-10', orderKind: 'card', category: 'cards', groupId: 'apple', groupTitle: { ar: 'بطاقات آبل آيتونز', ku: 'کارتێن ئەپڵ ئایتونز', en: 'Apple iTunes' }, name: { ar: 'بطاقات آبل آيتونز $10 US', ku: 'کارتێن ئەپڵ ئایتونز $10 US', en: 'Apple iTunes $10 US' }, sellIQD: 16720, sellUSD: 9.84, needsPlayerId: false },
   { id: 'card___psn-10', orderKind: 'card', category: 'cards', groupId: 'psn', groupTitle: { ar: 'بطاقات بلايستيشن', ku: 'کارتێن پلەیستەیشن', en: 'PlayStation' }, name: { ar: 'بطاقات بلايستيشن $10 US', ku: 'کارتێن پلەیستەیشن $10 US', en: 'PlayStation $10 US' }, sellIQD: 16550, sellUSD: 9.74, needsPlayerId: false }
@@ -88,6 +91,8 @@ function getCanonicalGroupKey(rawGroupId, rawTitle) {
   if (combined.includes('delta force')) return 'deltaforce';
   if (combined.includes('call of duty') || combined.includes('codm')) return 'codm';
   if (combined.includes('mobile legends') || combined.includes('mlbb')) return 'mlbb';
+  if (combined.includes('valorant')) return 'valorant';
+  if (combined.includes('farlight')) return 'farlight';
   if (combined.includes('google play') || combined.includes('gplay')) return 'gplay';
   if (combined.includes('apple') || combined.includes('itunes')) return 'apple';
   if (combined.includes('steam')) return 'steam';
