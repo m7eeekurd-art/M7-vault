@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V25';
+const CACHE_KEY = 'M7_VAULT_CACHE_V26';
 const ICON_CACHE_KEY = 'M7_REAL_ICONS_V25';
 
 // ڕێکخستنێن شەحنکرنێ
@@ -1136,7 +1136,7 @@ function closeModals() {
   document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 }
 
-async function initApp(forceRender = false) {
+async function initApp(forceRender = false, retryCount = 0) {
   try {
     const tgUser = tg?.initDataUnsafe?.user || { id: 'demo_user_1', first_name: 'Guest' };
     const res = await fetch('/api/init', {
@@ -1171,9 +1171,13 @@ async function initApp(forceRender = false) {
       if (forceRender || catalogChanged || ordersChanged) {
         renderContent();
       }
+    } else if (retryCount < 2) {
+      setTimeout(() => initApp(true, retryCount + 1), 2200);
     }
   } catch (e) {
-    console.error('Init error:', e);
+    if (retryCount < 2) {
+      setTimeout(() => initApp(true, retryCount + 1), 2200);
+    }
   }
 }
 
