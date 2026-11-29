@@ -1,7 +1,8 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V24';
+const CACHE_KEY = 'M7_VAULT_CACHE_V25';
+const ICON_CACHE_KEY = 'M7_REAL_ICONS_V25';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -52,6 +53,46 @@ const CARD_POPULARITY = {
   amazon: 14
 };
 
+const APP_ICON_QUERIES = {
+  pubgm: { term: 'PUBG MOBILE', match: /pubg/i },
+  pubgm_voucher: { term: 'PUBG MOBILE', match: /pubg/i },
+  freefire: { term: 'Free Fire', match: /free fire/i },
+  '8ball': { term: '8 Ball Pool', match: /8 ball pool/i },
+  deltaforce: { term: 'Delta Force', match: /delta force/i },
+  codm: { term: 'Call of Duty Mobile', match: /call of duty/i },
+  mlbb: { term: 'Mobile Legends Bang Bang', match: /mobile legends/i },
+  eafc: { term: 'EA SPORTS FC Mobile', match: /ea sports fc|fifa/i },
+  efootball: { term: 'eFootball', match: /efootball/i },
+  valorant: { term: 'Riot Mobile', match: /riot mobile|valorant/i },
+  farlight: { term: 'Farlight 84', match: /farlight/i },
+  genshin: { term: 'Genshin Impact', match: /genshin/i },
+  hok: { term: 'Honor of Kings', match: /honor of kings/i },
+  coc: { term: 'Clash of Clans', match: /clash of clans/i },
+  brawlstars: { term: 'Brawl Stars', match: /brawl stars/i },
+  bloodstrike: { term: 'Blood Strike', match: /blood strike/i },
+  arenabreakout: { term: 'Arena Breakout', match: /arena breakout/i },
+  clashroyale: { term: 'Clash Royale', match: /clash royale/i },
+  magicchess: { term: 'Magic Chess Go Go', match: /magic chess/i },
+  nikke: { term: 'GODDESS OF VICTORY NIKKE', match: /nikke/i },
+  crossfire: { term: 'CrossFire Legends', match: /crossfire/i },
+  goldenspatula: { term: 'Golden Spatula', match: /golden spatula/i },
+  revelation: { term: 'Revelation M', match: /revelation/i },
+  eggyparty: { term: 'Eggy Party', match: /eggy party/i },
+  telegram: { term: 'Telegram Messenger', match: /telegram/i },
+  gplay: { term: 'Google Play Games', match: /google play/i },
+  apple: { term: 'Apple Store', match: /apple store|apple support/i },
+  psn: { term: 'PlayStation App', match: /playstation/i },
+  steam: { term: 'Steam Mobile', match: /steam/i },
+  razer: { term: 'Razer Cortex', match: /razer/i },
+  roblox: { term: 'Roblox', match: /roblox/i },
+  xbox: { term: 'Xbox', match: /xbox/i },
+  nintendo: { term: 'Nintendo Switch Online', match: /nintendo/i },
+  netflix: { term: 'Netflix', match: /netflix/i },
+  spotify: { term: 'Spotify', match: /spotify/i },
+  discord: { term: 'Discord', match: /discord/i },
+  amazon: { term: 'Amazon Shopping', match: /amazon/i }
+};
+
 const DEFAULT_CATALOG = [
   { id: 'game___pubgm___60 UC', orderKind: 'game', category: 'games', groupId: 'pubgm', groupTitle: { ar: 'شدات ببجي', ku: 'شەحنا پوبجی', en: 'PUBG Mobile' }, name: { ar: 'شدات ببجي 60 UC', ku: 'شەحنا پوبجی 60 UC', en: 'PUBG Mobile 60 UC' }, sellIQD: 973, sellUSD: 0.57, needsPlayerId: true },
   { id: 'game___freefire___100 Diamonds', orderKind: 'game', category: 'games', groupId: 'freefire', groupTitle: { ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' }, name: { ar: 'جواهر فري فاير 100 Diamonds', ku: 'گەوهەرێن فری فایەر 100 Diamonds', en: 'Free Fire 100 Diamonds' }, sellIQD: 487, sellUSD: 0.29, needsPlayerId: true },
@@ -82,24 +123,43 @@ const CARD_MATCH_KEYWORDS = [
 
 function getCanonicalGroupKey(rawGroupId, rawTitle) {
   const combined = `${rawGroupId || ''} ${rawTitle || ''}`.toLowerCase();
-  if (combined.includes('eafc') || combined.includes('ea fc') || combined.includes('ea sports fc') || combined.includes('fc 24') || combined.includes('fc24') || combined.includes('fc 25') || combined.includes('fifa')) return 'eafc';
+  if (combined.includes('eafc') || combined.includes('ea fc') || combined.includes('ea sports fc') || combined.includes('fc 24') || combined.includes('fc24') || combined.includes('fc 25') || combined.includes('fc25') || combined.includes('fifa')) return 'eafc';
+  if (combined.includes('efootball') || combined.includes('e-football') || combined.includes('pes')) return 'efootball';
   if (combined.includes('telegram') || combined.includes('tg stars')) return 'telegram';
   if (combined.includes('pubg') && (combined.includes('voucher') || combined.includes('code') || combined.includes('pin'))) return 'pubgm_voucher';
   if (combined.includes('pubg')) return 'pubgm';
   if (combined.includes('free fire') || combined.includes('freefire')) return 'freefire';
   if (combined.includes('8 ball') || combined.includes('8ball')) return '8ball';
-  if (combined.includes('delta force')) return 'deltaforce';
-  if (combined.includes('call of duty') || combined.includes('codm')) return 'codm';
+  if (combined.includes('delta force') || combined.includes('deltaforce')) return 'deltaforce';
+  if (combined.includes('call of duty') || combined.includes('codm') || combined.includes('cod mobile')) return 'codm';
   if (combined.includes('mobile legends') || combined.includes('mlbb')) return 'mlbb';
   if (combined.includes('valorant')) return 'valorant';
   if (combined.includes('farlight')) return 'farlight';
+  if (combined.includes('genshin')) return 'genshin';
+  if (combined.includes('honor of kings') || combined.includes('hok')) return 'hok';
+  if (combined.includes('clash of clans') || combined.includes('coc')) return 'coc';
+  if (combined.includes('brawl stars') || combined.includes('brawlstars')) return 'brawlstars';
+  if (combined.includes('blood strike') || combined.includes('bloodstrike')) return 'bloodstrike';
+  if (combined.includes('arena breakout') || combined.includes('arenabreakout')) return 'arenabreakout';
+  if (combined.includes('clash royale') || combined.includes('clashroyale')) return 'clashroyale';
+  if (combined.includes('magic chess') || combined.includes('magicchess')) return 'magicchess';
+  if (combined.includes('nikke')) return 'nikke';
+  if (combined.includes('crossfire') || combined.includes('cross fire')) return 'crossfire';
+  if (combined.includes('golden spatula') || combined.includes('goldenspatula')) return 'goldenspatula';
+  if (combined.includes('revelation')) return 'revelation';
+  if (combined.includes('eggy party') || combined.includes('eggyparty')) return 'eggyparty';
   if (combined.includes('google play') || combined.includes('gplay')) return 'gplay';
-  if (combined.includes('apple') || combined.includes('itunes')) return 'apple';
+  if (combined.includes('apple') || combined.includes('itunes') || combined.includes('app store')) return 'apple';
   if (combined.includes('steam')) return 'steam';
   if (combined.includes('playstation') || combined.includes('psn')) return 'psn';
   if (combined.includes('razer')) return 'razer';
   if (combined.includes('roblox')) return 'roblox';
   if (combined.includes('xbox')) return 'xbox';
+  if (combined.includes('nintendo') || combined.includes('eshop')) return 'nintendo';
+  if (combined.includes('netflix')) return 'netflix';
+  if (combined.includes('spotify')) return 'spotify';
+  if (combined.includes('discord') || combined.includes('nitro')) return 'discord';
+  if (combined.includes('amazon')) return 'amazon';
 
   const clean = String(rawTitle || rawGroupId || '')
     .toLowerCase()
@@ -232,8 +292,146 @@ function getFallbackMonogramSvg(title, seedStr) {
   return `<svg viewBox="0 0 64 64"><defs><linearGradient id="gm_${Math.abs(hash)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gm_${Math.abs(hash)})"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="21" font-weight="900" font-family="sans-serif">${initials}</text></svg>`;
 }
 
-function getLogoHtml(groupId, title) {
-  return BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+const verifiedIconUrls = new Map();
+const failedUrls = new Set();
+const inFlightGroups = new Set();
+
+try {
+  const cachedIcons = JSON.parse(localStorage.getItem(ICON_CACHE_KEY) || '{}');
+  if (cachedIcons && typeof cachedIcons === 'object') {
+    Object.entries(cachedIcons).forEach(([k, v]) => {
+      if (typeof v === 'string' && v.startsWith('https://')) {
+        verifiedIconUrls.set(k, v);
+      }
+    });
+  }
+} catch (_) {}
+
+function saveVerifiedIconCache() {
+  try {
+    const obj = {};
+    verifiedIconUrls.forEach((v, k) => { obj[k] = v; });
+    localStorage.setItem(ICON_CACHE_KEY, JSON.stringify(obj));
+  } catch (_) {}
+}
+
+function isValidImageSource(src) {
+  if (!src || typeof src !== 'string') return false;
+  const trimmed = src.trim();
+  return trimmed.startsWith('https://') || trimmed.startsWith('http://');
+}
+
+function applyVerifiedIconToDom(groupId, url) {
+  document.querySelectorAll(`[data-icon-group="${groupId}"]`).forEach(wrap => {
+    const safeTitle = (wrap.getAttribute('data-icon-title') || groupId).replace(/"/g, '&quot;');
+    wrap.innerHTML = `<img src="${url}" alt="${safeTitle}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;" onerror="handleVerifiedImgError(this,'${groupId}')" />`;
+  });
+}
+
+function handleVerifiedImgError(imgEl, groupId) {
+  const badSrc = imgEl?.getAttribute('src');
+  if (badSrc) failedUrls.add(badSrc);
+  verifiedIconUrls.delete(groupId);
+  saveVerifiedIconCache();
+  const wrap = imgEl?.parentElement;
+  if (wrap) {
+    const title = wrap.getAttribute('data-icon-title') || groupId;
+    wrap.innerHTML = BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+  }
+}
+
+function preloadAndVerifyUrl(groupId, url) {
+  return new Promise(resolve => {
+    if (!isValidImageSource(url) || failedUrls.has(url)) {
+      resolve(false);
+      return;
+    }
+    const tester = new Image();
+    tester.referrerPolicy = 'no-referrer';
+    const timer = setTimeout(() => {
+      failedUrls.add(url);
+      resolve(false);
+    }, 4500);
+
+    tester.onload = () => {
+      clearTimeout(timer);
+      if (tester.naturalWidth > 16 && tester.naturalHeight > 16) {
+        verifiedIconUrls.set(groupId, url);
+        saveVerifiedIconCache();
+        applyVerifiedIconToDom(groupId, url);
+        resolve(true);
+      } else {
+        failedUrls.add(url);
+        resolve(false);
+      }
+    };
+    tester.onerror = () => {
+      clearTimeout(timer);
+      failedUrls.add(url);
+      resolve(false);
+    };
+    tester.src = url;
+  });
+}
+
+async function fetchAppStoreIconUrl(groupId, fallbackTitle) {
+  const spec = APP_ICON_QUERIES[groupId];
+  const term = spec ? spec.term : String(fallbackTitle || '').replace(/[^a-zA-Z0-9\s]/g, '').trim();
+  if (!term || term.length < 2) return '';
+
+  const matcher = spec ? spec.match : new RegExp(term.split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 4000);
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&limit=5`,
+      { signal: ctrl.signal }
+    );
+    clearTimeout(tid);
+    if (!res.ok) return '';
+    const json = await res.json();
+    const results = Array.isArray(json?.results) ? json.results : [];
+    const hit = results.find(r => matcher.test(`${r.trackName || ''} ${r.bundleId || ''}`));
+    if (!hit) return '';
+    const rawArt = hit.artworkUrl512 || hit.artworkUrl100 || '';
+    if (!rawArt) return '';
+    return rawArt.replace(/100x100bb\.(jpg|png)$/i, '256x256bb.$1');
+  } catch (_) {
+    return '';
+  }
+}
+
+async function ensureGroupRealIcon(groupId, title, backendLogoUrl, category) {
+  if (verifiedIconUrls.has(groupId) || inFlightGroups.has(groupId)) return;
+  inFlightGroups.add(groupId);
+
+  try {
+    if (category === 'games' && isValidImageSource(backendLogoUrl) && !failedUrls.has(backendLogoUrl)) {
+      const okBackend = await preloadAndVerifyUrl(groupId, backendLogoUrl);
+      if (okBackend) return;
+    }
+
+    const storeUrl = await fetchAppStoreIconUrl(groupId, title);
+    if (storeUrl && !failedUrls.has(storeUrl)) {
+      await preloadAndVerifyUrl(groupId, storeUrl);
+    }
+  } finally {
+    inFlightGroups.delete(groupId);
+  }
+}
+
+function getLogoHtml(groupId, title, backendLogoUrl = '', category = 'games') {
+  const safeTitle = String(title || groupId || 'M7').replace(/"/g, '&quot;');
+  const cachedUrl = verifiedIconUrls.get(groupId);
+
+  if (cachedUrl && !failedUrls.has(cachedUrl)) {
+    return `<div data-icon-group="${groupId}" data-icon-title="${safeTitle}" style="width:100%;height:100%;"><img src="${cachedUrl}" alt="${safeTitle}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;" onerror="handleVerifiedImgError(this,'${groupId}')" /></div>`;
+  }
+
+  ensureGroupRealIcon(groupId, title, backendLogoUrl, category);
+  const initialSvg = BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+  return `<div data-icon-group="${groupId}" data-icon-title="${safeTitle}" style="width:100%;height:100%;">${initialSvg}</div>`;
 }
 
 function sortPackagesSequentially(items) {
@@ -527,7 +725,8 @@ function renderContent() {
       let listHtml = '<div class="items-list">';
       filtered.forEach(item => {
         const title = item.name?.[currentLang] || item.name?.ar || '';
-        const logoHtml = getLogoHtml(item.groupId, title);
+        const enTitle = item.groupTitle?.en || item.name?.en || title;
+        const logoHtml = getLogoHtml(item.groupId, enTitle, item.logoUrl || item.image || item.icon, currentTab);
         listHtml += `
           <div class="item-card">
             <div class="item-left">
@@ -553,10 +752,12 @@ function renderContent() {
 
     catItems.forEach(item => {
       const gKey = getCanonicalGroupKey(item.groupId, item.groupTitle?.en || item.groupTitle?.ar || '');
+      const rawImg = item.logoUrl || item.image || item.icon || '';
 
       if (!groupsMap.has(gKey)) {
         groupsMap.set(gKey, {
           groupId: gKey,
+          logoUrl: isValidImageSource(rawImg) ? rawImg.trim() : '',
           groupTitle: item.groupTitle || item.name,
           minIQD: item.sellIQD,
           minUSD: item.sellUSD,
@@ -570,6 +771,7 @@ function renderContent() {
           g.seenPkgKeys.add(pkgKey);
           g.items.push(item);
         }
+        if (!g.logoUrl && isValidImageSource(rawImg)) g.logoUrl = rawImg.trim();
         if (item.sellIQD < g.minIQD) {
           g.minIQD = item.sellIQD;
           g.minUSD = item.sellUSD;
@@ -601,7 +803,8 @@ function renderContent() {
         const isSelected = g.groupId === activeGroupId;
         if (isSelected) selectedGroupInRow = g;
         const gTitle = g.groupTitle?.[currentLang] || g.groupTitle?.ar || g.groupId;
-        const logoHtml = getLogoHtml(g.groupId, gTitle);
+        const enTitle = g.groupTitle?.en || gTitle;
+        const logoHtml = getLogoHtml(g.groupId, enTitle, g.logoUrl, currentTab);
 
         gridHtml += `
           <div class="app-tile ${isSelected ? 'selected' : ''}" onclick="toggleGroup('${g.groupId}')">
@@ -613,7 +816,8 @@ function renderContent() {
 
       if (selectedGroupInRow) {
         const gTitle = selectedGroupInRow.groupTitle?.[currentLang] || selectedGroupInRow.groupTitle?.ar || '';
-        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle);
+        const enTitle = selectedGroupInRow.groupTitle?.en || gTitle;
+        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, enTitle, selectedGroupInRow.logoUrl, currentTab);
         const subTabs = buildSubTabs(selectedGroupInRow.groupId, selectedGroupInRow.items, currentTab);
 
         const currentSubObj = subTabs.find(t => t.key === activeSubTab) || subTabs[0];
