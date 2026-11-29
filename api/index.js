@@ -12,13 +12,13 @@ const {
   TRONGRID_API_KEY
 } = process.env;
 
-// ئەدرەسێ خۆ یێ USDT (TRC20) ل ڤێرە بنڤیسە
 const USDT_TRC20_ADDRESS = process.env.USDT_TRC20_ADDRESS || 'TFNmJNgXNy8DUFUTqLGARuJJbA9dUgeyCS';
 const USDT_TRC20_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 
 const SUPPLIER_BASE = 'https://api.g2bulk.com/v1';
 const IQD_RATE = 1700;
 const PROFIT_IQD = 400;
+const CATALOG_CACHE_KEY = 'main_v10';
 
 let cachedDb = null;
 async function connectDB() {
@@ -345,14 +345,12 @@ async function fetchInBatches(items, batchSize, fn) {
   return results;
 }
 
-async function fetchSupplierCatalog() {
-  const headers = G2BULK_API_KEY ? { 'X-API-Key': G2BULK_API_KEY } : {};
-  const rawItems = [];
-
+async function fetchSupplierProducts(headers) {
+  const items = [];
   try {
     const prodRes = await fetch(`${SUPPLIER_BASE}/products`, {
       headers,
-      signal: AbortSignal.timeout(5500)
+      signal: AbortSignal.timeout(4500)
     });
     const prodData = await prodRes.json();
     const rawProducts = Array.isArray(prodData)
@@ -380,7 +378,7 @@ async function fetchSupplierCatalog() {
       const logoUrl = normalizeImageUrl(p);
       const meta = classifyAndTranslate(pName, '', p.category_name, 'cards');
 
-      rawItems.push({
+      items.push({
         id: `card___${prodId}`,
         orderKind: 'card',
         category: 'cards',
@@ -396,11 +394,15 @@ async function fetchSupplierCatalog() {
       });
     }
   } catch (_) {}
+  return items;
+}
 
+async function fetchSupplierGames(headers) {
+  const items = [];
   try {
     const gamesRes = await fetch(`${SUPPLIER_BASE}/games`, {
       headers,
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(4500)
     });
     const gamesData = await gamesRes.json();
 
@@ -409,10 +411,10 @@ async function fetchSupplierCatalog() {
         g => !isBlockedProduct(g.name) && !isBlockedProduct(g.code) && !isUnavailable(g)
       );
 
-      const catResults = await fetchInBatches(validGames, 14, async g => {
+      const catResults = await fetchInBatches(validGames, 24, async g => {
         const cRes = await fetch(`${SUPPLIER_BASE}/games/${encodeURIComponent(g.code)}/catalogue`, {
           headers,
-          signal: AbortSignal.timeout(3500)
+          signal: AbortSignal.timeout(3000)
         });
         const cData = await cRes.json();
         return { game: g, catalogues: cData?.catalogues || [] };
@@ -432,7 +434,7 @@ async function fetchSupplierCatalog() {
           const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
           const meta = classifyAndTranslate(game.name, c.name, game.code, 'games');
 
-          rawItems.push({
+          items.push({
             id: `game___${game.code}___${c.name}`,
             orderKind: 'game',
             category: meta.category,
@@ -451,6 +453,59 @@ async function fetchSupplierCatalog() {
       }
     }
   } catch (_) {}
+  return items;
+}
+
+async function fetchSupplierCatalog() {
+  const headers = G2BULK_API_KEY ? { 'X-API-Key': G2BULK_API_KEY } : {};
+
+  const [fetchedProducts, fetchedGames] = await Promise.all([
+    fetchSupplierProducts(headers),
+    fetchSupplierGames(headers)
+  ]);
+
+  const rawItems = [...fetchedProducts, ...fetchedGames];
+
+  if (!rawItems.some(x => x.category === 'games')) {
+    const prevGames = memoryCatalog.items.filter(x => x.category === 'games');
+    if (prevGames.length > 0) {
+      rawItems.push(...prevGames);
+    } else {
+      const essentialGames = [
+        { gCode: 'pubgm', gName: 'PUBG Mobile', cName: '60 UC', cost: 0.85 },
+        { gCode: 'pubgm', gName: 'PUBG Mobile', cName: '325 UC', cost: 4.30 },
+        { gCode: 'pubgm', gName: 'PUBG Mobile', cName: '660 UC', cost: 8.50 },
+        { gCode: 'freefire', gName: 'Free Fire', cName: '100 Diamonds', cost: 0.85 },
+        { gCode: 'freefire', gName: 'Free Fire', cName: '310 Diamonds', cost: 2.55 },
+        { gCode: '8ball', gName: '8 Ball Pool', cName: '20,000 Coins', cost: 1.15 },
+        { gCode: 'deltaforce', gName: 'Delta Force', cName: '60 Coins', cost: 0.85 },
+        { gCode: 'codm', gName: 'Call of Duty', cName: '80 CP', cost: 0.95 },
+        { gCode: 'mlbb', gName: 'Mobile Legends', cName: '86 Diamonds', cost: 1.35 },
+        { gCode: 'eafc', gName: 'EA Sports FC', cName: '100 Points', cost: 0.95 },
+        { gCode: 'valorant', gName: 'Valorant', cName: '475 VP', cost: 4.65 }
+      ];
+      for (const eg of essentialGames) {
+        const sellIQD = Math.round(eg.cost * IQD_RATE) + PROFIT_IQD;
+        const sellUSD = Number((sellIQD / IQD_RATE).toFixed(2));
+        const meta = classifyAndTranslate(eg.gName, eg.cName, eg.gCode, 'games');
+        rawItems.push({
+          id: `game___${eg.gCode}___${eg.cName}`,
+          orderKind: 'game',
+          category: 'games',
+          groupId: meta.groupId,
+          logoUrl: '',
+          groupTitle: meta.groupTitle,
+          gameCode: eg.gCode,
+          catalogueName: eg.cName,
+          name: meta.itemTitle,
+          baseCost: eg.cost,
+          sellIQD,
+          sellUSD,
+          needsPlayerId: true
+        });
+      }
+    }
+  }
 
   const cardGroupsPresent = new Set(rawItems.filter(x => x.category === 'cards').map(x => x.groupId));
   const essentialCards = [
@@ -492,14 +547,17 @@ async function fetchSupplierCatalog() {
   }
 
   const allItems = deduplicateCatalog(rawItems);
+  const hasRealLiveGames = fetchedGames.length > 0;
 
   if (allItems.length > 0) {
-    memoryCatalog = { time: Date.now(), items: allItems };
-    await CatalogCache.findOneAndUpdate(
-      { key: 'main_v9' },
-      { items: allItems, updatedAt: new Date() },
-      { upsert: true }
-    ).catch(() => {});
+    memoryCatalog = { time: hasRealLiveGames ? Date.now() : 0, items: allItems };
+    if (hasRealLiveGames) {
+      await CatalogCache.findOneAndUpdate(
+        { key: CATALOG_CACHE_KEY },
+        { items: allItems, updatedAt: new Date() },
+        { upsert: true }
+      ).catch(() => {});
+    }
   }
 
   return allItems;
@@ -514,13 +572,13 @@ function triggerBackgroundRefresh() {
 
 async function getLiveCatalog() {
   const now = Date.now();
-  if (memoryCatalog.items.length) {
+  if (memoryCatalog.items.length && memoryCatalog.items.some(x => x.category === 'games')) {
     if (now - memoryCatalog.time >= 5 * 60 * 1000) triggerBackgroundRefresh();
     return memoryCatalog.items;
   }
 
-  const dbCache = await CatalogCache.findOne({ key: 'main_v9' }).lean().catch(() => null);
-  if (dbCache && Array.isArray(dbCache.items) && dbCache.items.length) {
+  const dbCache = await CatalogCache.findOne({ key: CATALOG_CACHE_KEY }).lean().catch(() => null);
+  if (dbCache && Array.isArray(dbCache.items) && dbCache.items.some(x => x.category === 'games')) {
     memoryCatalog = { time: new Date(dbCache.updatedAt).getTime(), items: dbCache.items };
     if (now - memoryCatalog.time >= 5 * 60 * 1000) triggerBackgroundRefresh();
     return dbCache.items;
