@@ -85,7 +85,6 @@ const BLOCKED_KEYWORDS = [
   'test ', 'test1', 'test 1', 'demo ', 'sandbox', 'dummy'
 ];
 
-// هەر خزمەتگوزاریەکا ئەڤ پەیڤە تێدا بن ب ئۆتۆماتیکی دچیتە بەشێ کارت (البطاقات)
 const CARD_FORCE_KEYWORDS = [
   'gift card', 'giftcard', 'voucher', 'redeem', 'cd key', 'cd-key',
   'pin', 'pins', 'e-pin', 'epin', 'subscription', 'nitro',
@@ -145,7 +144,6 @@ function stripVariantSuffixes(name) {
 }
 
 const BRAND_MAP = [
-  // Cards, Vouchers & Telegram Services (هەمی د بەشێ کارتان دا)
   { key: 'uc voucher', groupKey: 'pubgm_voucher', cat: 'cards', ar: 'أكواد شدات ببجي UC', ku: 'کۆدێن شەحنا پوبجی UC', en: 'PUBG UC Vouchers' },
   { key: 'pubg uc', groupKey: 'pubgm_voucher', cat: 'cards', ar: 'أكواد شدات ببجي UC', ku: 'کۆدێن شەحنا پوبجی UC', en: 'PUBG UC Vouchers' },
   { key: 'telegram', groupKey: 'telegram', cat: 'cards', ar: 'خدمات تيليجرام', ku: 'خزمەتگوزاریێن تێلێگرامی', en: 'Telegram Services' },
@@ -166,7 +164,6 @@ const BRAND_MAP = [
   { key: 'discord', groupKey: 'discord', cat: 'cards', ar: 'ديسكورد نيترو', ku: 'دیسکۆرد نایترۆ', en: 'Discord' },
   { key: 'amazon', groupKey: 'amazon', cat: 'cards', ar: 'بطاقات أمازون', ku: 'کارتێن ئامازۆن', en: 'Amazon' },
 
-  // Games (هەمی د بەشێ یاریان دا)
   { key: 'pubg mobile', groupKey: 'pubgm', cat: 'games', ar: 'شدات ببجي', ku: 'شەحنا پوبجی', en: 'PUBG Mobile' },
   { key: 'pubg', groupKey: 'pubgm', cat: 'games', ar: 'شدات ببجي', ku: 'شەحنا پوبجی', en: 'PUBG Mobile' },
   { key: 'free fire', groupKey: 'freefire', cat: 'games', ar: 'جواهر فري فاير', ku: 'گەوهەرێن فری فایەر', en: 'Free Fire' },
@@ -211,7 +208,6 @@ function classifyAndTranslate(baseName, packageSuffix, fallbackGroup, defaultCat
   const lower = fullClean.toLowerCase();
   const forceCard = defaultCategory === 'cards' || isCardProduct(fullClean);
 
-  // کۆدێن شەحنا پوبجی UC هەمی د بەشێ کارتان دا
   if (forceCard && (lower.includes('pubg') || lower.includes('uc voucher') || lower.includes('unknown cash'))) {
     const numMatch = fullClean.match(/(\d+)\s*(uc)?/i);
     const amountLabel = numMatch ? `${numMatch[1]} UC` : fullClean.replace(/uc voucher/ig, '').trim();
@@ -294,7 +290,6 @@ async function fetchSupplierCatalog() {
   const headers = G2BULK_API_KEY ? { 'X-API-Key': G2BULK_API_KEY } : {};
   const rawItems = [];
 
-  // ١. ئینانا کارت و ڤاوچەران ژ /products (هەمی دچنە بەشێ کارت)
   try {
     const prodRes = await fetch(`${SUPPLIER_BASE}/products`, {
       headers,
@@ -343,7 +338,6 @@ async function fetchSupplierCatalog() {
     }
   } catch (_) {}
 
-  // ٢. ئینانا یاریان ژ /games (ئەگەر کارت یان تێلێگرام بیت دچیتە بەشێ کارت، یێن دی د بەشێ یاری)
   try {
     const gamesRes = await fetch(`${SUPPLIER_BASE}/games`, {
       headers,
@@ -399,7 +393,6 @@ async function fetchSupplierCatalog() {
     }
   } catch (_) {}
 
-  // ٣. پشتڕاستبوون کو کارتێن سەرەکی هەردەم د بەشێ کارتان دا هەبن
   const cardGroupsPresent = new Set(rawItems.filter(x => x.category === 'cards').map(x => x.groupId));
   const essentialCards = [
     { pId: 'gplay-5', title: 'Google Play $5 US', cost: 4.85 },
@@ -444,7 +437,7 @@ async function fetchSupplierCatalog() {
   if (allItems.length > 0) {
     memoryCatalog = { time: Date.now(), items: allItems };
     await CatalogCache.findOneAndUpdate(
-      { key: 'main_v6' },
+      { key: 'main_v9' },
       { items: allItems, updatedAt: new Date() },
       { upsert: true }
     ).catch(() => {});
@@ -467,7 +460,7 @@ async function getLiveCatalog() {
     return memoryCatalog.items;
   }
 
-  const dbCache = await CatalogCache.findOne({ key: 'main_v6' }).lean().catch(() => null);
+  const dbCache = await CatalogCache.findOne({ key: 'main_v9' }).lean().catch(() => null);
   if (dbCache && Array.isArray(dbCache.items) && dbCache.items.length) {
     memoryCatalog = { time: new Date(dbCache.updatedAt).getTime(), items: dbCache.items };
     if (now - memoryCatalog.time >= 5 * 60 * 1000) triggerBackgroundRefresh();
@@ -477,7 +470,6 @@ async function getLiveCatalog() {
   return await fetchSupplierCatalog();
 }
 
-// 1. Initialize Store & User
 app.post('/api/init', async (req, res) => {
   try {
     await connectDB();
@@ -500,7 +492,6 @@ app.post('/api/init', async (req, res) => {
   }
 });
 
-// 2. Place Order (Games or Digital Cards)
 app.post('/api/order', async (req, res) => {
   try {
     await connectDB();
@@ -601,7 +592,6 @@ app.post('/api/order', async (req, res) => {
   }
 });
 
-// 3. Top-Up Request (FIB / QiCard / USDT)
 app.post('/api/deposit', async (req, res) => {
   try {
     await connectDB();
@@ -647,7 +637,6 @@ app.post('/api/deposit', async (req, res) => {
   }
 });
 
-// 4. Telegram Bot Webhook
 app.post('/api/webhook', async (req, res) => {
   try {
     await connectDB();
