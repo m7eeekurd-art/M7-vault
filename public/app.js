@@ -4,6 +4,10 @@ if (tg) { tg.expand(); tg.ready(); }
 const CACHE_KEY = 'M7_VAULT_CACHE_V25';
 const ICON_CACHE_KEY = 'M7_REAL_ICONS_V25';
 
+// ڕێکخستنێن شەحنکرنێ
+const SUPPORT_USERNAME = 'M7support';
+const USDT_TRC20_ADDRESS = 'TFNmJNgXNy8DUFUTqLGARuJJbA9dUgeyCS';
+
 let currentLang = 'ar';
 let currentTab = 'games';
 let activeGroupId = null;
@@ -547,18 +551,28 @@ const I18N = {
     confirmBuy: 'تأكيد الشراء ⚡',
     cancel: 'إلغاء',
     topupTitle: 'شحن رصيد المحفظة',
-    sendReceipt: 'إرسال الطلب ✅',
+    optSupport: 'شحن سريع عبر الدعم (@M7support) ⚡',
+    optUsdt: 'USDT (TRC20) شحن تلقائي ⚡',
+    sendReceipt: 'تحقق وشحن تلقائي ⚡',
+    verifyingBtn: 'جاري التحقق...',
     emptyItems: 'لا توجد عناصر مطابقة حالياً.',
     emptyOrders: 'لا توجد طلبات سابقة.',
     insufficient: 'رصيدك غير كافٍ، يرجى شحن المحفظة أولاً.',
     orderSuccess: 'تم التسليم بنجاح! الكود / الهدف:\n',
-    topupSent: 'تم إرسال طلب الشحن للإدارة، سيضاف الرصيد خلال دقائق.',
-    iqdInputPlaceholder: 'أدخل المبلغ بالدينار العراقي (مثلاً 17000)',
-    usdtInputPlaceholder: 'أدخل المبلغ بعملة USDT (مثلاً 10)',
-    refPlaceholder: 'رقم الحوالة أو الملاحظة',
-    payFib: 'حول المبلغ بالدينار إلى حساب FIB:\n<b>0750 XXX XXXX</b>',
-    payQi: 'حول المبلغ بالدينار إلى ماستر كارد Qi Card:\n<b>XXXX XXXX XXXX XXXX</b>',
-    payUsdt: 'أرسل USDT (BEP20 / TRC20) إلى:\n<b>TYourWalletAddressHere</b>'
+    txRefPlaceholder: 'الصق رقم العملية TxID (Hash) هنا',
+    copiedText: 'تم النسخ ✅',
+    chatSupportBtn: 'تحدث مع @M7support للشحن السريع ⚡',
+    copyIdBtn: 'نسخ رقم حسابك',
+    copyAddrBtn: 'نسخ العنوان',
+    yourAccountId: 'رقم حسابك:',
+    supportDesc: 'للشحن السريع عبر FIB أو Qi Card أو زين كاش، اضغط أدناه للتواصل المباشر مع قسم الشحن السريع:',
+    usdtDesc: 'أرسل USDT على شبكة <b>TRON (TRC20)</b> فقط إلى العنوان أدناه، ثم الصق TxID ليتم شحن رصيدك تلقائياً:',
+    autoCreditedMsg: 'تمت إضافة الرصيد بنجاح! ✅\nالمبلغ المضاف: ',
+    errInvalidTx: 'رقم العملية (TxID) غير صحيح، يرجى لصق Hash التحويل الكامل.',
+    errNotFound: 'لم تصل المعاملة بعد أو قيد التأكيد، انتظر 15 ثانية ثم اضغط تحقق مرة أخرى.',
+    errUsed: 'تم استخدام هذه المعاملة مسبقاً لشحن الرصيد.',
+    errSmall: 'الحد الأدنى للشحن التلقائي هو 0.50 USDT.',
+    errExpired: 'هذه المعاملة قديمة جداً ولا يمكن استخدامها.'
   },
   ku: {
     dir: 'rtl',
@@ -585,18 +599,28 @@ const I18N = {
     confirmBuy: 'پشتڕاستکرنا کڕینێ ⚡',
     cancel: 'پەشیمانبوون',
     topupTitle: 'پڕکرنا بالانسێ جزدانێ',
-    sendReceipt: 'هنارتنا داخوازیێ ✅',
+    optSupport: 'شەحنا بلەز ب ڕێکا (@M7support) ⚡',
+    optUsdt: 'USDT (TRC20) شەحنا ئۆتۆماتیکی ⚡',
+    sendReceipt: 'پشکنین و شەحنا ئۆتۆماتیکی ⚡',
+    verifyingBtn: 'دپشکنیت...',
     emptyItems: 'چ بەرهەم نەهاتنە دیتن.',
     emptyOrders: 'چ داخوازیێن بەرێ نینن.',
     insufficient: 'بالانسێ تە تێرا ناکەت، هیڤیە سەرەتا بالانسی پڕ بکە.',
     orderSuccess: 'ب سەرکەفتی هاتە گەهاندن! کۆد / ئامانج:\n',
-    topupSent: 'داخوازا پڕکرنا بالانسی بۆ ئەدمینی هاتە هنارتن.',
-    iqdInputPlaceholder: 'بڕێ پارەی ب دینار بنڤیسە (بۆ نموونە 17000)',
-    usdtInputPlaceholder: 'بڕێ USDT بنڤیسە (بۆ نموونە 10)',
-    refPlaceholder: 'ژمارا حەواڵێ یان تێبینی',
-    payFib: 'پارەی ب دینار بهنێرە بۆ حسابێ FIB:\n<b>0750 XXX XXXX</b>',
-    payQi: 'پارەی ب دینار بهنێرە بۆ ماستەر کاردا Qi Card:\n<b>XXXX XXXX XXXX XXXX</b>',
-    payUsdt: 'USDT (BEP20 / TRC20) بهنێرە بۆ:\n<b>TYourWalletAddressHere</b>'
+    txRefPlaceholder: 'TxID (هاشێ حەواڵێ) ل ڤێرە دابنێ',
+    copiedText: 'هاتە کۆپیکرن ✅',
+    chatSupportBtn: 'پەیوەندی دگەل @M7support بۆ شەحنا بلەز ⚡',
+    copyIdBtn: 'کۆپیکرنا ID یێ تە',
+    copyAddrBtn: 'کۆپیکرنا ئەدرەسی',
+    yourAccountId: 'ID یێ هەژمارا تە:',
+    supportDesc: 'بۆ شەحنا بلەز ب FIB یان Qi Card، کلیک ل خوارێ بکە دا ئێکسەر دگەل بەشێ شەحنێ باخڤی:',
+    usdtDesc: 'USDT ب تنێ ب تۆڕا <b>TRON (TRC20)</b> بهنێرە بۆ ڤی ئەدرەسێ خوارێ و پاشی TxID دابنێ دا ئێکسەر بالانس زێدە ببیت:',
+    autoCreditedMsg: 'بالانس ب سەرکەفتی هاتە زێدەکرن! ✅\nبڕێ زێدەکری: ',
+    errInvalidTx: 'TxID دروست نینە، هیڤیە هاشێ حەواڵێ ب تەمامی دابنێ.',
+    errNotFound: 'حەواڵە هێشتا نەگەهشتییە یان ل بن پشکنینێ دایە، ١٥ چرکان بگرە و دووبارە کلیک بکە.',
+    errUsed: 'ئەڤ TxID بەری نوکە هاتییە بکارئینان.',
+    errSmall: 'کێمترین بڕێ شەحنا ئۆتۆماتیکی 0.50 USDT یە.',
+    errExpired: 'ئەڤ حەواڵە یا کەڤنە و ناهێتە بکارئینان.'
   },
   en: {
     dir: 'ltr',
@@ -623,20 +647,42 @@ const I18N = {
     confirmBuy: 'Confirm Purchase ⚡',
     cancel: 'Cancel',
     topupTitle: 'Top Up Wallet Balance',
-    sendReceipt: 'Submit Request ✅',
+    optSupport: 'Fast Top-Up via @M7support ⚡',
+    optUsdt: 'Auto USDT (TRC20) ⚡',
+    sendReceipt: 'Verify & Auto Credit ⚡',
+    verifyingBtn: 'Verifying...',
     emptyItems: 'No matching items found.',
     emptyOrders: 'No previous orders.',
     insufficient: 'Insufficient balance. Please add funds first.',
     orderSuccess: 'Delivered successfully! Code / Target:\n',
-    topupSent: 'Top-up request sent. Balance will be credited shortly.',
-    iqdInputPlaceholder: 'Enter amount in IQD (e.g. 17000)',
-    usdtInputPlaceholder: 'Enter amount in USDT (e.g. 10)',
-    refPlaceholder: 'Transaction ID or note',
-    payFib: 'Transfer IQD to FIB Account:\n<b>0750 XXX XXXX</b>',
-    payQi: 'Transfer IQD to Qi Card / MasterCard:\n<b>XXXX XXXX XXXX XXXX</b>',
-    payUsdt: 'Send USDT (BEP20 / TRC20) to:\n<b>TYourWalletAddressHere</b>'
+    txRefPlaceholder: 'Paste transaction TxID (Hash) here',
+    copiedText: 'Copied ✅',
+    chatSupportBtn: 'Message @M7support for Fast Top-Up ⚡',
+    copyIdBtn: 'Copy Your Account ID',
+    copyAddrBtn: 'Copy Address',
+    yourAccountId: 'Your Account ID:',
+    supportDesc: 'For instant top-up via FIB, Qi Card, or local cash, tap below to chat directly with fast support:',
+    usdtDesc: 'Send USDT on <b>TRON (TRC20)</b> network only to the address below, then paste your TxID for instant auto-credit:',
+    autoCreditedMsg: 'Balance credited automatically! ✅\nAdded amount: ',
+    errInvalidTx: 'Invalid TxID format. Please paste the full 64-character transaction hash.',
+    errNotFound: 'Transaction not confirmed yet. Wait 15 seconds and tap Verify again.',
+    errUsed: 'This transaction hash has already been redeemed.',
+    errSmall: 'Minimum auto top-up amount is 0.50 USDT.',
+    errExpired: 'This transaction is too old to be redeemed.'
   }
 };
+
+function syncTopupMethodOptions() {
+  const select = document.getElementById('topupMethod');
+  if (!select) return;
+  const dict = I18N[currentLang];
+  const prev = select.value === 'USDT' ? 'USDT' : 'SUPPORT';
+  select.innerHTML = `
+    <option value="SUPPORT">${dict.optSupport}</option>
+    <option value="USDT">${dict.optUsdt}</option>
+  `;
+  select.value = prev;
+}
 
 function setLang(lang) {
   currentLang = lang;
@@ -655,7 +701,7 @@ function setLang(lang) {
 
   document.getElementById('searchInput').placeholder = dict.searchPlaceholder;
   document.getElementById('playerIdInput').placeholder = dict.playerPlaceholder;
-  document.getElementById('topupRefInput').placeholder = dict.refPlaceholder;
+  syncTopupMethodOptions();
   updateTopupInfo();
   renderContent();
 }
@@ -947,49 +993,143 @@ async function confirmOrder() {
   }
 }
 
+function copyTextSafe(text, btnEl) {
+  const dict = I18N[currentLang];
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  if (btnEl) {
+    const oldText = btnEl.textContent;
+    btnEl.textContent = dict.copiedText;
+    setTimeout(() => { btnEl.textContent = oldText; }, 1600);
+  }
+}
+
+function openSupportTopup() {
+  const uid = String(storeData?.user?.tgId || tg?.initDataUnsafe?.user?.id || '');
+  if (uid && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(uid).catch(() => {});
+  }
+  const url = `https://t.me/${SUPPORT_USERNAME}`;
+  if (tg && typeof tg.openTelegramLink === 'function') {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
 function openTopup() {
+  syncTopupMethodOptions();
   updateTopupInfo();
   document.getElementById('topupModal').classList.add('open');
 }
 
 function updateTopupInfo() {
   const dict = I18N[currentLang];
-  const method = document.getElementById('topupMethod').value;
+  const methodEl = document.getElementById('topupMethod');
+  const method = methodEl ? methodEl.value : 'SUPPORT';
   const amtInput = document.getElementById('topupAmountInput');
-  const val = Number(amtInput.value || 0);
+  const refInput = document.getElementById('topupRefInput');
+  const box = document.getElementById('paymentDetailsBox');
+  const submitBtn = document.querySelector('#topupModal button[onclick*="submitTopup"]');
 
-  amtInput.placeholder = method === 'USDT' ? dict.usdtInputPlaceholder : dict.iqdInputPlaceholder;
+  if (amtInput) amtInput.style.display = 'none';
 
-  let baseInfo = method === 'FIB' ? dict.payFib : method === 'QiCard' ? dict.payQi : dict.payUsdt;
-  if (val > 0) {
-    if (method === 'USDT') {
-      const iqd = Math.round(val * storeData.rate);
-      baseInfo += `<br>= <b>${iqd.toLocaleString()} د.ع</b>`;
-    } else {
-      const usd = (val / storeData.rate).toFixed(2);
-      baseInfo += `<br>= <b>${usd} USDT</b>`;
+  if (method === 'SUPPORT') {
+    const uid = String(storeData?.user?.tgId || tg?.initDataUnsafe?.user?.id || '—');
+    if (refInput) refInput.style.display = 'none';
+    if (submitBtn) submitBtn.style.display = 'none';
+
+    box.innerHTML = `
+      <div style="line-height:1.6;">
+        <div style="margin-bottom:8px;">${dict.supportDesc}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;margin-bottom:10px;">
+          <span>${dict.yourAccountId} <b style="color:#FACC15;user-select:all;">${uid}</b></span>
+          <button type="button" onclick="copyTextSafe('${uid}', this)" style="background:rgba(250,204,21,0.18);color:#FACC15;border:1px solid rgba(250,204,21,0.4);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">${dict.copyIdBtn}</button>
+        </div>
+        <button type="button" onclick="openSupportTopup()" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#FACC15,#F59E0B);color:#090D16;font-weight:900;font-size:14px;cursor:pointer;">
+          ${dict.chatSupportBtn}
+        </button>
+      </div>
+    `;
+  } else {
+    if (refInput) {
+      refInput.style.display = 'block';
+      refInput.placeholder = dict.txRefPlaceholder;
     }
+    if (submitBtn) {
+      submitBtn.style.display = '';
+      submitBtn.disabled = false;
+      submitBtn.textContent = dict.sendReceipt;
+    }
+
+    box.innerHTML = `
+      <div style="line-height:1.6;">
+        <div style="margin-bottom:8px;">${dict.usdtDesc}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.06);padding:9px 12px;border-radius:10px;">
+          <span style="font-size:11.5px;word-break:break-all;color:#FACC15;font-weight:800;user-select:all;">${USDT_TRC20_ADDRESS}</span>
+          <button type="button" onclick="copyTextSafe('${USDT_TRC20_ADDRESS}', this)" style="flex-shrink:0;background:rgba(250,204,21,0.18);color:#FACC15;border:1px solid rgba(250,204,21,0.4);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;">${dict.copyAddrBtn}</button>
+        </div>
+      </div>
+    `;
   }
-  document.getElementById('paymentDetailsBox').innerHTML = baseInfo;
 }
 
 async function submitTopup() {
   const dict = I18N[currentLang];
-  const method = document.getElementById('topupMethod').value;
-  const amountInput = Number(document.getElementById('topupAmountInput').value);
-  const txRef = document.getElementById('topupRefInput').value.trim();
+  const refInput = document.getElementById('topupRefInput');
+  const submitBtn = document.querySelector('#topupModal button[onclick*="submitTopup"]');
+  const txRef = refInput ? refInput.value.trim() : '';
 
-  if (!amountInput || amountInput <= 0) return;
+  if (!txRef) {
+    alert(dict.errInvalidTx);
+    return;
+  }
 
-  const res = await fetch('/api/deposit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tgId: storeData.user.tgId, method, amountInput, txRef })
-  });
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = dict.verifyingBtn;
+  }
 
-  const data = await res.json();
-  closeModals();
-  if (data.success) alert(dict.topupSent);
+  try {
+    const res = await fetch('/api/deposit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tgId: storeData.user.tgId,
+        method: 'USDT',
+        txRef
+      })
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (typeof data.balance === 'number') {
+        storeData.user.balance = data.balance;
+        updateWalletUI();
+      }
+      if (refInput) refInput.value = '';
+      closeModals();
+      alert(`${dict.autoCreditedMsg}${Number(data.amountIQD).toLocaleString()} د.ع (${Number(data.amountUSD).toFixed(2)} USDT)`);
+      await initApp(true);
+    } else {
+      const errMap = {
+        INVALID_TXID: dict.errInvalidTx,
+        TX_NOT_FOUND_YET: dict.errNotFound,
+        TX_ALREADY_USED: dict.errUsed,
+        AMOUNT_TOO_SMALL: dict.errSmall,
+        TX_EXPIRED: dict.errExpired
+      };
+      alert(errMap[data.error] || ('Error: ' + (data.error || 'Failed')));
+    }
+  } catch (_) {
+    alert(dict.errNotFound);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = dict.sendReceipt;
+    }
+  }
 }
 
 function closeModals() {
