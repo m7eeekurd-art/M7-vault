@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #090D16;
@@ -23,80 +23,16 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
+    body, input, button, select, textarea {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
       padding: 14px 14px 96px;
       overflow-x: hidden;
-    }
-
-    /* ئینتڕۆیا سڤک و بێ گلێچ (GPU Accelerated) */
-    #m7Intro {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 42%, #172033 0%, #070A11 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      pointer-events: none;
-      will-change: opacity, transform;
-      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #m7Intro.hide {
-      opacity: 0;
-      transform: scale(1.04);
-    }
-    .intro-emblem {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(245, 196, 81, 0.2), rgba(217, 155, 38, 0.04));
-      border: 1.5px solid rgba(245, 196, 81, 0.55);
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--gold);
-      box-shadow: 0 12px 32px rgba(245, 196, 81, 0.16);
-      animation: emblemPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .intro-title {
-      font-size: 23px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #FFF;
-      animation: textRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .intro-bar {
-      width: 110px;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .intro-bar-fill {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
-      transform-origin: left;
-      animation: barFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes emblemPop {
-      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes textRise {
-      0% { opacity: 0; transform: translateY(6px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes barFill {
-      0% { transform: scaleX(0); }
-      100% { transform: scaleX(1); }
     }
 
     .topbar {
@@ -138,7 +74,6 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-family: inherit;
       font-size: 11.5px;
       font-weight: 800;
       padding: 5px 9px;
@@ -185,7 +120,6 @@
       border: none;
       border-radius: 12px;
       padding: 9px 14px;
-      font-family: inherit;
       font-size: 12.5px;
       font-weight: 900;
       cursor: pointer;
@@ -200,7 +134,6 @@
       border-radius: 14px;
       padding: 11px 14px;
       color: #FFF;
-      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       outline: none;
@@ -222,7 +155,6 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-family: inherit;
       font-size: 13px;
       font-weight: 800;
       padding: 9px 6px;
@@ -236,7 +168,6 @@
       border: 1px solid rgba(245, 196, 81, 0.25);
     }
 
-    /* 3-Column App Store Grid */
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -280,8 +211,8 @@
       font-size: 12px;
       font-weight: 800;
       color: #FFF;
-      line-height: 1.3;
-      min-height: 31px;
+      line-height: 1.35;
+      min-height: 32px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -299,7 +230,6 @@
       border-radius: 999px;
     }
 
-    /* Inline Expandable Drawer */
     .inline-drawer {
       grid-column: 1 / -1;
       background: #121A2B;
@@ -341,7 +271,6 @@
       cursor: pointer;
     }
 
-    /* تابێن ناڤخۆیی (UC / Prime Plus / هتد) */
     .sub-tabs-bar {
       display: flex;
       align-items: center;
@@ -358,7 +287,6 @@
       border: 1px solid var(--border);
       background: #0D1320;
       color: var(--muted);
-      font-family: inherit;
       font-size: 11.5px;
       font-weight: 800;
       padding: 6px 12px;
@@ -398,7 +326,7 @@
     }
     .item-icon img, .item-icon svg { width: 100%; height: 100%; object-fit: cover; }
 
-    .item-title { font-size: 13px; font-weight: 800; color: #FFF; line-height: 1.3; }
+    .item-title { font-size: 13px; font-weight: 800; color: #FFF; line-height: 1.35; }
     .item-meta { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
     .item-right { text-align: end; flex-shrink: 0; }
@@ -411,13 +339,11 @@
       border: none;
       border-radius: 10px;
       padding: 7px 13px;
-      font-family: inherit;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -450,7 +376,6 @@
       border-radius: 12px;
       padding: 11px 12px;
       color: #FFF;
-      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       margin-bottom: 10px;
@@ -476,7 +401,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px;
-      font-family: inherit;
       font-weight: 800;
       cursor: pointer;
     }
@@ -486,20 +410,12 @@
       border: none;
       border-radius: 12px;
       padding: 11px;
-      font-family: inherit;
       font-weight: 900;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
-
-  <!-- ئینتڕۆیا M7 VAULT -->
-  <div id="m7Intro">
-    <div class="intro-emblem">M7</div>
-    <div class="intro-title">M7 VAULT</div>
-    <div class="intro-bar"><div class="intro-bar-fill"></div></div>
-  </div>
 
   <div class="topbar">
     <div class="brand">
