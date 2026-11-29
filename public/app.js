@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V20';
+const CACHE_KEY = 'M7_VAULT_CACHE_V21';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -50,6 +50,37 @@ const CARD_POPULARITY = {
   spotify: 12,
   discord: 13,
   amazon: 14
+};
+
+const REAL_APP_IMAGES = {
+  pubgm: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/42/85/12/42851214-2c6f-6c7a-635a-9559134572d4/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  pubgm_voucher: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/42/85/12/42851214-2c6f-6c7a-635a-9559134572d4/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  freefire: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/68/97/20/68972017-2b5a-4788-5241-6b81c45661a1/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  '8ball': 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/06/78/4c067850-454b-5e9f-5b3d-99a01b6c52e2/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  deltaforce: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0f/07/33/0f073399-9806-5321-4628-694d05964f71/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  codm: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/56/99/7b569918-b55d-476d-6e28-2353f06d9702/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  mlbb: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/69/3e/76/693e7694-119d-7193-4e28-7e649f77193c/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  eafc: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e6/29/10/e6291014-8338-6694-41d5-5d2254d11035/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  efootball: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/13/79/4b/13794b8c-892c-9848-6545-8c04b9794c66/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  valorant: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/256px-Valorant_logo_-_pink_color_version.svg.png',
+  farlight: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/57/93/11/5793112d-84a0-6e8e-2a4a-55682a45224c/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  genshin: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8d/76/05/8d760540-264e-8542-5026-9830157e4e21/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  hok: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a7/74/2c/a7742c33-37f7-368c-7244-16927467b875/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  coc: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2b/97/0c/2b970c03-5703-0e8b-37f4-592616268356/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  brawlstars: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/37/d6/8e/37d68e0f-946c-4a62-6f9c-141b87d6516d/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  clashroyale: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e4/2e/35/e42e3545-8754-6086-4918-969f88d3b37a/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  telegram: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8d/14/80/8d148078-8437-6527-4605-605b665d1a9c/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/256x256bb.jpg',
+  gplay: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Google_Play_Arrow_logo.svg/256px-Google_Play_Arrow_logo.svg.png',
+  apple: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/256px-Apple_logo_black.svg.png',
+  psn: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/PlayStation_logo.svg/256px-PlayStation_logo.svg.png',
+  steam: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/256px-Steam_icon_logo.svg.png',
+  roblox: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Roblox_player_icon_black.svg/256px-Roblox_player_icon_black.svg.png',
+  xbox: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Xbox_one_logo.svg/256px-Xbox_one_logo.svg.png',
+  nintendo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Nintendo.svg/256px-Nintendo.svg.png',
+  netflix: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/256px-Netflix_2015_logo.svg.png',
+  spotify: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Spotify_logo_without_text.svg/256px-Spotify_logo_without_text.svg.png',
+  discord: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Discord_Color_Logo.svg/256px-Discord_Color_Logo.svg.png',
+  amazon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/256px-Amazon_logo.svg.png'
 };
 
 const DEFAULT_CATALOG = [
@@ -183,32 +214,10 @@ const BRAND_SVGS = {
   eafc: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><polygon points="14,44 32,14 50,44" fill="none" stroke="#34D399" stroke-width="4"/><text x="32" y="40" text-anchor="middle" fill="#FFF" font-size="12" font-weight="900" font-family="sans-serif">FC</text><text x="32" y="56" text-anchor="middle" fill="#34D399" font-size="8" font-weight="900" font-family="sans-serif">EA SPORTS</text></svg>`,
   efootball: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1E3A8A"/><circle cx="32" cy="30" r="17" fill="#FACC15"/><text x="32" y="35" text-anchor="middle" fill="#1E3A8A" font-size="14" font-weight="900" font-family="sans-serif">eF</text><text x="32" y="56" text-anchor="middle" fill="#FFF" font-size="8" font-weight="900" font-family="sans-serif">eFOOTBALL</text></svg>`,
   valorant: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FA4454"/><path d="M14 19L30 43H38L22 19H14ZM50 19L37 38H45L50 30V19Z" fill="#FFF"/></svg>`,
-  genshin: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_gen26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#312E81"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_gen26)"/><path d="M32 10L37 27L54 32L37 37L32 54L27 37L10 32L27 27L32 10Z" fill="#FEF08A"/></svg>`,
-  hok: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_hok26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_hok26)"/><path d="M14 41L18 21L28 30L32 17L36 30L46 21L50 41H14Z" fill="#FDE047"/><text x="32" y="54" text-anchor="middle" fill="#FFF" font-size="9" font-weight="900" font-family="sans-serif">HOK</text></svg>`,
-  coc: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_coc26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_coc26)"/><path d="M32 12L48 19V33C48 43 41 50 32 53C23 50 16 43 16 33V19L32 12Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2.5"/><text x="32" y="36" text-anchor="middle" fill="#451A03" font-size="11" font-weight="900" font-family="sans-serif">COC</text></svg>`,
-  brawlstars: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FACC15"/><circle cx="32" cy="32" r="18" fill="#18181B"/><circle cx="26" cy="29" r="3.5" fill="#FACC15"/><circle cx="38" cy="29" r="3.5" fill="#FACC15"/><path d="M25 39H39" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/></svg>`,
-  bloodstrike: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#7F1D1D"/><path d="M20 16H44L36 32L44 48H20L28 32L20 16Z" fill="#FCA5A5"/></svg>`,
-  arenabreakout: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1C1917"/><polygon points="32,14 50,48 14,48" fill="none" stroke="#EAB308" stroke-width="3.5"/><text x="32" y="43" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900" font-family="sans-serif">AB</text></svg>`,
-  clashroyale: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1D4ED8"/><path d="M15 41L19 21L28 30L32 17L36 30L45 21L49 41H15Z" fill="#FACC15"/></svg>`,
   farlight: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_fl26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_fl26)"/><path d="M18 17H48L43 25H27V30H40L36 37H27V47H18V17Z" fill="#FFF"/><text x="45" y="48" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="900" font-family="sans-serif">84</text></svg>`,
-  magicchess: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_mc26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_mc26)"/><path d="M23 45H41L38 29L43 21L35 15L25 20L21 28L27 31L23 45Z" fill="#FBBF24"/><text x="32" y="56" text-anchor="middle" fill="#E9D5FF" font-size="8.5" font-weight="900" font-family="sans-serif">CHESS</text></svg>`,
-  nikke: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_nik26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18181B"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_nik26)"/><path d="M16 17L32 45L48 17H40L32 32L24 17H16Z" fill="#F87171"/><text x="32" y="56" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="900" font-family="sans-serif">NIKKE</text></svg>`,
-  crossfire: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#B91C1C"/><text x="32" y="40" text-anchor="middle" fill="#FEF08A" font-size="22" font-weight="900" font-family="sans-serif">CF</text></svg>`,
-  goldenspatula: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0369A1"/><circle cx="32" cy="24" r="10" fill="#FACC15"/><rect x="29" y="32" width="6" height="18" rx="3" fill="#FACC15"/></svg>`,
-  revelation: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_rev26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_rev26)"/><path d="M15 36C21 24 28 19 32 14C36 19 43 24 49 36C41 33 36 34 32 42C28 34 23 33 15 36Z" fill="#FDE047"/></svg>`,
-  eggyparty: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FACC15"/><ellipse cx="32" cy="33" rx="18" ry="21" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/><circle cx="26" cy="31" r="2.8" fill="#18181B"/><circle cx="38" cy="31" r="2.8" fill="#18181B"/><path d="M29 37Q32 40 35 37" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
   gplay: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#111827"/><polygon points="20,14 49,32 20,50" fill="#10B981"/><polygon points="20,14 38,32 20,32" fill="#38BDF8"/><polygon points="20,32 38,32 20,50" fill="#F59E0B"/><polygon points="38,32 49,32 20,50" fill="#EF4444"/></svg>`,
   apple: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_apl26" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_apl26)"/><path d="M39 33C39 28 43 26 43 26C41 23 37 22 35 22C32 22 30 24 28 24C26 24 24 22 21 22C17 22 14 26 14 32C14 39 19 47 23 47C25 47 26 45 29 45C32 45 33 47 35 47C39 47 43 40 44 37C41 36 39 35 39 33ZM33 19C35 17 35 14 35 13C32 13 30 15 29 17C28 19 28 21 28 22C30 22 32 21 33 19Z" fill="#F9FAFB" transform="translate(3,1)"/></svg>`,
-  psn: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00439C"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">PS</text></svg>`,
-  steam: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g_stm26" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#171A21"/><stop offset="100%" stop-color="#2A475E"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g_stm26)"/><circle cx="39" cy="24" r="9" fill="none" stroke="#66C0F4" stroke-width="3.5"/><circle cx="23" cy="41" r="6.5" fill="none" stroke="#66C0F4" stroke-width="3.5"/><line x1="28" y1="36" x2="34" y2="30" stroke="#66C0F4" stroke-width="4"/></svg>`,
-  razer: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><circle cx="32" cy="32" r="18" fill="none" stroke="#22C55E" stroke-width="3.5"/><path d="M26 24L38 32L26 40" fill="none" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  roblox: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#18181B"/><g transform="rotate(14 32 32)"><rect x="17" y="17" width="30" height="30" rx="4" fill="#F4F4F5"/><rect x="28" y="28" width="8" height="8" fill="#18181B"/></g></svg>`,
-  xbox: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#107C10"/><circle cx="32" cy="32" r="18" fill="none" stroke="#FFF" stroke-width="3"/><path d="M22 22L42 42M42 22L22 42" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  nintendo: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#E60012"/><rect x="18" y="16" width="11" height="32" rx="5" fill="#FFF"/><rect x="35" y="16" width="11" height="32" rx="5" fill="none" stroke="#FFF" stroke-width="3"/></svg>`,
-  netflix: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#090D16"/><path d="M21 15H27L37 49H31L21 15Z" fill="#E50914"/><rect x="21" y="15" width="6" height="34" fill="#B91C1C"/><rect x="37" y="15" width="6" height="34" fill="#B91C1C"/></svg>`,
-  spotify: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1DB954"/><path d="M20 26C28 24 37 25 44 29M22 33C28 31 35 32 41 35M24 40C29 39 34 39 38 42" stroke="#090D16" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
-  discord: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865F2"/><rect x="17" y="21" width="30" height="22" rx="9" fill="#FFF"/><circle cx="26" cy="32" r="3" fill="#5865F2"/><circle cx="38" cy="32" r="3" fill="#5865F2"/></svg>`,
-  amazon: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#111827"/><text x="32" y="34" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">a</text><path d="M18 41Q32 49 46 40" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`
+  psn: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00439C"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="22" font-weight="900" font-family="sans-serif">PS</text></svg>`
 };
 
 function getFallbackMonogramSvg(title, seedStr) {
@@ -232,12 +241,20 @@ function getFallbackMonogramSvg(title, seedStr) {
   return `<svg viewBox="0 0 64 64"><defs><linearGradient id="gm_${Math.abs(hash)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gm_${Math.abs(hash)})"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="21" font-weight="900" font-family="sans-serif">${initials}</text></svg>`;
 }
 
+function getStableFallbackHtml(groupId, title) {
+  return BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+}
+
 function getLogoHtml(groupId, title) {
-  const brandSvg = BRAND_SVGS[groupId];
-  if (brandSvg) {
-    return brandSvg;
+  const safeTitle = String(title || groupId || 'M7').replace(/"/g, '&quot;');
+  const fallbackHtml = getStableFallbackHtml(groupId, safeTitle).replace(/"/g, '&quot;');
+  const realUrl = REAL_APP_IMAGES[groupId];
+
+  if (!realUrl) {
+    return getStableFallbackHtml(groupId, safeTitle);
   }
-  return getFallbackMonogramSvg(title, groupId);
+
+  return `<img src="${realUrl}" alt="${safeTitle}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;" onerror="this.outerHTML=&quot;${fallbackHtml}&quot;;" />`;
 }
 
 function sortPackagesSequentially(items) {
