@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V19';
+const CACHE_KEY = 'M7_VAULT_CACHE_V20';
 
 let currentLang = 'ar';
 let currentTab = 'games';
