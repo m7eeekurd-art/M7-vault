@@ -832,6 +832,64 @@ app.post('/api/webhook', async (req, res) => {
             `✅ <b>شەحن ب سەرکەفتی هاتە کرن</b>\nئایدی: <code>${targetId}</code>\nبڕێ زێدەکری: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nبالانسێ نوکە: <b>${totalIqd.toLocaleString()} د.ع (${updatedUser.balance.toFixed(2)} USDT)</b>`
           );
         }
+      } else if (isAdmin && text.startsWith('/subusd')) {
+        const parts = text.split(/\s+/);
+        const targetId = parts[1];
+        const usdVal = Number(parts[2]);
+
+        if (!targetId || !Number.isFinite(usdVal) || usdVal <= 0) {
+          await sendTgMessage(chatId, `⚠️ شێوازێ دروست:\n<code>/subusd 591827364 10</code>`);
+        } else {
+          const user = await User.findOne({ tgId: String(targetId) });
+          if (!user) {
+            await sendTgMessage(chatId, `❌ چ هەژمار ب ئایدیێ <code>${targetId}</code> نەهاتنە دیتن.`);
+          } else {
+            const amountUSD = Number(usdVal.toFixed(2));
+            const amountIQD = Math.round(amountUSD * IQD_RATE);
+            const newBal = Math.max(0, Number(((user.balance || 0) - amountUSD).toFixed(2)));
+            user.balance = newBal;
+            await user.save();
+
+            const totalIqd = Math.round(newBal * IQD_RATE);
+            await sendTgMessage(
+              targetId,
+              `🔻 <b>تم خصم رصيد من محفظتك في M7 Vault</b>\nالمبلغ المخصوم: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nرصيدك الحالي: <b>${totalIqd.toLocaleString()} د.ع (${newBal.toFixed(2)} USDT)</b>`
+            );
+            await sendTgMessage(
+              chatId,
+              `🔻 <b>پارە ژ هەژمارێ هاتە کێمکرن</b>\nئایدی: <code>${targetId}</code>\nبڕێ کێمکری: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nبالانسێ نوکە: <b>${totalIqd.toLocaleString()} د.ع (${newBal.toFixed(2)} USDT)</b>`
+            );
+          }
+        }
+      } else if (isAdmin && text.startsWith('/sub')) {
+        const parts = text.split(/\s+/);
+        const targetId = parts[1];
+        const iqdVal = Number(parts[2]);
+
+        if (!targetId || !Number.isFinite(iqdVal) || iqdVal <= 0) {
+          await sendTgMessage(chatId, `⚠️ شێوازێ دروست:\n<code>/sub 591827364 17000</code>`);
+        } else {
+          const user = await User.findOne({ tgId: String(targetId) });
+          if (!user) {
+            await sendTgMessage(chatId, `❌ چ هەژمار ب ئایدیێ <code>${targetId}</code> نەهاتنە دیتن.`);
+          } else {
+            const amountIQD = Math.round(iqdVal);
+            const amountUSD = Number((amountIQD / IQD_RATE).toFixed(2));
+            const newBal = Math.max(0, Number(((user.balance || 0) - amountUSD).toFixed(2)));
+            user.balance = newBal;
+            await user.save();
+
+            const totalIqd = Math.round(newBal * IQD_RATE);
+            await sendTgMessage(
+              targetId,
+              `🔻 <b>تم خصم رصيد من محفظتك في M7 Vault</b>\nالمبلغ المخصوم: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nرصيدك الحالي: <b>${totalIqd.toLocaleString()} د.ع (${newBal.toFixed(2)} USDT)</b>`
+            );
+            await sendTgMessage(
+              chatId,
+              `🔻 <b>پارە ژ هەژمارێ هاتە کێمکرن</b>\nئایدی: <code>${targetId}</code>\nبڕێ کێمکری: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nبالانسێ نوکە: <b>${totalIqd.toLocaleString()} د.ع (${newBal.toFixed(2)} USDT)</b>`
+            );
+          }
+        }
       } else if (isAdmin && text.startsWith('/bal')) {
         const targetId = text.split(/\s+/)[1];
         if (!targetId) {
