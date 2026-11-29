@@ -8,8 +8,13 @@ const {
   MONGODB_URI,
   BOT_TOKEN,
   ADMIN_CHAT_ID,
-  G2BULK_API_KEY
+  G2BULK_API_KEY,
+  TRONGRID_API_KEY
 } = process.env;
+
+// ئەدرەسێ خۆ یێ USDT (TRC20) ل ڤێرە بنڤیسە
+const USDT_TRC20_ADDRESS = process.env.USDT_TRC20_ADDRESS || 'TYourTRC20AddressHere';
+const USDT_TRC20_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 
 const SUPPLIER_BASE = 'https://api.g2bulk.com/v1';
 const IQD_RATE = 1700;
@@ -48,7 +53,7 @@ const DepositSchema = new mongoose.Schema({
   method: String,
   amountIQD: Number,
   amountUSD: Number,
-  txRef: String,
+  txRef: { type: String, index: true },
   status: { type: String, default: 'pending' }
 }, { timestamps: true });
 
@@ -72,6 +77,60 @@ async function sendTgMessage(chatId, text, replyMarkup = null) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   }).catch(() => {});
+}
+
+async function verifyTronUsdtDeposit(rawTxRef) {
+  const hashMatch = String(rawTxRef || '').trim().match(/([a-fA-F0-9]{64})/);
+  if (!hashMatch) {
+    return { ok: false, error: 'INVALID_TXID' };
+  }
+
+  const txHash = hashMatch[1].toLowerCase();
+  const headers = { Accept: 'application/json' };
+  if (TRONGRID_API_KEY) headers['TRON-PRO-API-KEY'] = TRONGRID_API_KEY;
+
+  try {
+    const url = `https://api.trongrid.io/v1/accounts/${encodeURIComponent(USDT_TRC20_ADDRESS)}/transactions/trc20?only_to=true&limit=50&contract_address=${USDT_TRC20_CONTRACT}`;
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(6500) });
+    if (!res.ok) {
+      return { ok: false, error: 'NETWORK_ERROR' };
+    }
+
+    const json = await res.json();
+    const list = Array.isArray(json?.data) ? json.data : [];
+    const tx = list.find(item => String(item.transaction_id || '').toLowerCase() === txHash);
+
+    if (!tx) {
+      return { ok: false, error: 'TX_NOT_FOUND_YET' };
+    }
+
+    if (
+      tx.type !== 'Transfer' ||
+      String(tx.to || '') !== USDT_TRC20_ADDRESS ||
+      String(tx.token_info?.address || '') !== USDT_TRC20_CONTRACT
+    ) {
+      return { ok: false, error: 'INVALID_TRANSFER' };
+    }
+
+    const txTime = Number(tx.block_timestamp || 0);
+    if (txTime > 0 && Date.now() - txTime > 72 * 60 * 60 * 1000) {
+      return { ok: false, error: 'TX_EXPIRED' };
+    }
+
+    const amountUSD = Number((Number(tx.value || 0) / 1e6).toFixed(2));
+    if (!Number.isFinite(amountUSD) || amountUSD < 0.5) {
+      return { ok: false, error: 'AMOUNT_TOO_SMALL' };
+    }
+
+    return {
+      ok: true,
+      txHash,
+      amountUSD,
+      from: String(tx.from || '')
+    };
+  } catch (_) {
+    return { ok: false, error: 'NETWORK_ERROR' };
+  }
 }
 
 const BLOCKED_KEYWORDS = [
@@ -595,26 +654,69 @@ app.post('/api/order', async (req, res) => {
 app.post('/api/deposit', async (req, res) => {
   try {
     await connectDB();
-    const { tgId, method, amountInput, txRef } = req.body;
-    const val = Number(amountInput);
-    if (!tgId || !val || val <= 0) return res.status(400).json({ error: 'Invalid amount' });
-
-    let amountUSD = 0;
-    let amountIQD = 0;
+    const { tgId, method, amountInput, txRef } = req.body || {};
+    const safeTgId = String(tgId || '').trim();
+    if (!safeTgId) return res.status(400).json({ error: 'INVALID_USER' });
 
     if (method === 'USDT') {
-      amountUSD = Number(val.toFixed(2));
-      amountIQD = Math.round(amountUSD * IQD_RATE);
-    } else {
-      amountIQD = Math.round(val);
-      amountUSD = Number((amountIQD / IQD_RATE).toFixed(2));
+      const check = await verifyTronUsdtDeposit(txRef);
+      if (!check.ok) {
+        return res.status(400).json({ error: check.error });
+      }
+
+      const alreadyUsed = await Deposit.findOne({ txRef: check.txHash }).lean();
+      if (alreadyUsed) {
+        return res.status(400).json({ error: 'TX_ALREADY_USED' });
+      }
+
+      const amountUSD = check.amountUSD;
+      const amountIQD = Math.round(amountUSD * IQD_RATE);
+
+      const deposit = await Deposit.create({
+        tgId: safeTgId,
+        method: 'USDT_TRC20',
+        amountIQD,
+        amountUSD,
+        txRef: check.txHash,
+        status: 'approved'
+      });
+
+      const updatedUser = await User.findOneAndUpdate(
+        { tgId: safeTgId },
+        { $inc: { balance: amountUSD } },
+        { new: true, upsert: true }
+      );
+
+      await sendTgMessage(
+        safeTgId,
+        `✅ <b>تم شحن رصيدك تلقائياً في M7 Vault</b>\nالمبلغ المضاف: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>`
+      );
+
+      await sendTgMessage(
+        ADMIN_CHAT_ID,
+        `⚡ <b>شحن USDT TRC20 تلقائي - M7 Vault</b>\n\nالمستخدم: <code>${safeTgId}</code>\nالمبلغ: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nTxID: <code>${check.txHash}</code>`
+      );
+
+      return res.json({
+        success: true,
+        autoApproved: true,
+        amountUSD,
+        amountIQD,
+        balance: updatedUser.balance,
+        deposit
+      });
     }
 
+    const val = Number(amountInput);
+    if (!val || val <= 0) return res.status(400).json({ error: 'Invalid amount' });
+
+    const amountIQD = Math.round(val);
+    const amountUSD = Number((amountIQD / IQD_RATE).toFixed(2));
     if (amountUSD < 0.5) return res.status(400).json({ error: 'Amount too small' });
 
     const deposit = await Deposit.create({
-      tgId: String(tgId),
-      method,
+      tgId: safeTgId,
+      method: method || 'MANUAL',
       amountIQD,
       amountUSD,
       txRef: txRef || 'No Ref'
@@ -622,7 +724,7 @@ app.post('/api/deposit', async (req, res) => {
 
     await sendTgMessage(
       ADMIN_CHAT_ID,
-      `💳 <b>طلب شحن رصيد - M7 Vault</b>\n\nالمستخدم: <code>${tgId}</code>\nالطريقة: <b>${method}</b>\nالمبلغ: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nرقم العملية / الملاحظة: <code>${txRef}</code>`,
+      `💳 <b>طلب شحن رصيد - M7 Vault</b>\n\nالمستخدم: <code>${safeTgId}</code>\nالطريقة: <b>${method}</b>\nالمبلغ: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nرقم العملية / الملاحظة: <code>${txRef}</code>`,
       {
         inline_keyboard: [[
           { text: '✅ موافقة / پەسەندکرن', callback_data: `dep_ok_${deposit._id}` },
