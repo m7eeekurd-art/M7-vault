@@ -13,7 +13,7 @@ const {
 } = process.env;
 
 // ئەدرەسێ خۆ یێ USDT (TRC20) ل ڤێرە بنڤیسە
-const USDT_TRC20_ADDRESS = process.env.USDT_TRC20_ADDRESS || 'TYourTRC20AddressHere';
+const USDT_TRC20_ADDRESS = process.env.USDT_TRC20_ADDRESS || 'TFNmJNgXNy8DUFUTqLGARuJJbA9dUgeyCS';
 const USDT_TRC20_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 
 const SUPPLIER_BASE = 'https://api.g2bulk.com/v1';
