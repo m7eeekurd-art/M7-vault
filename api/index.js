@@ -753,10 +753,10 @@ app.post('/api/webhook', async (req, res) => {
       if (text === '/start') {
         await sendTgMessage(
           chatId,
-          `مرحباً بك في <b>M7 Vault</b> ⚡\nشحن ألعاب فوري وبطاقات رقمية تلقائية 24/7.\n\nبخێرهاتی بۆ <b>M7 Vault</b> — شەحنا یاریان و کارتێن دیجیتاڵی ب شێوەکێ ئۆتۆماتیکی.\n\nWelcome to <b>M7 Vault</b> — Instant automated game top-ups & digital cards.`,
+          `مرحباً بك في <b>M7 Vault</b> ⚡\nشحن ألعاب فوري وبطاقات رقمية تلقائية 24/7.\n\nبخێرهاتی بۆ <b>M7 Vault</b> — شەحنا یاریان و کارتێن دیجیتاڵی ب شێوەکێ ئۆتۆماتیکی.`,
           {
             inline_keyboard: [[
-              { text: 'فتح المتجر | ڤەکرنا ستۆری | Open Store ⚡', web_app: { url: `https://${req.headers.host}` } }
+              { text: 'فتح المتجر | ڤەکرنا ستۆری ⚡', web_app: { url: `https://${req.headers.host}` } }
             ]]
           }
         );
