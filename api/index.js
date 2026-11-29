@@ -13,7 +13,7 @@ const {
 } = process.env;
 
 // ئەدرەسێ خۆ یێ USDT (TRC20) ل ڤێرە بنڤیسە
-const USDT_TRC20_ADDRESS = process.env.USDT_TRC20_ADDRESS || 'TFNmJNgXNy8DUFUTqLGARuJJbA9dUgeyCS';
+const USDT_TRC20_ADDRESS = process.env.USDT_TRC20_ADDRESS || 'TYourTRC20AddressHere';
 const USDT_TRC20_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 
 const SUPPLIER_BASE = 'https://api.g2bulk.com/v1';
@@ -744,17 +744,111 @@ app.post('/api/webhook', async (req, res) => {
     await connectDB();
     const update = req.body;
 
-    if (update.message && update.message.text === '/start') {
-      const chatId = update.message.chat.id;
-      await sendTgMessage(
-        chatId,
-        `مرحباً بك في <b>M7 Vault</b> ⚡\nشحن ألعاب فوري وبطاقات رقمية تلقائية 24/7.\n\nبخێرهاتی بۆ <b>M7 Vault</b> — شەحنا یاریان و کارتێن دیجیتاڵی ب شێوەکێ ئۆتۆماتیکی.`,
-        {
-          inline_keyboard: [[
-            { text: 'فتح المتجر | ڤەکرنا ستۆری ⚡', web_app: { url: `https://${req.headers.host}` } }
-          ]]
+    if (update.message && update.message.text) {
+      const chatId = String(update.message.chat.id);
+      const text = update.message.text.trim();
+      const adminList = String(ADMIN_CHAT_ID || '').split(',').map(s => s.trim()).filter(Boolean);
+      const isAdmin = adminList.includes(chatId);
+
+      if (text === '/start') {
+        await sendTgMessage(
+          chatId,
+          `مرحباً بك في <b>M7 Vault</b> ⚡\nشحن ألعاب فوري وبطاقات رقمية تلقائية 24/7.\n\nبخێرهاتی بۆ <b>M7 Vault</b> — شەحنا یاریان و کارتێن دیجیتاڵی ب شێوەکێ ئۆتۆماتیکی.`,
+          {
+            inline_keyboard: [[
+              { text: 'فتح المتجر | ڤەکرنا ستۆری ⚡', web_app: { url: `https://${req.headers.host}` } }
+            ]]
+          }
+        );
+      } else if (isAdmin && text.startsWith('/addusd')) {
+        const parts = text.split(/\s+/);
+        const targetId = parts[1];
+        const usdVal = Number(parts[2]);
+
+        if (!targetId || !Number.isFinite(usdVal) || usdVal <= 0) {
+          await sendTgMessage(chatId, `⚠️ شێوازێ دروست:\n<code>/addusd 591827364 10</code>`);
+        } else {
+          const amountUSD = Number(usdVal.toFixed(2));
+          const amountIQD = Math.round(amountUSD * IQD_RATE);
+
+          const updatedUser = await User.findOneAndUpdate(
+            { tgId: String(targetId) },
+            { $inc: { balance: amountUSD } },
+            { new: true, upsert: true }
+          );
+
+          await Deposit.create({
+            tgId: String(targetId),
+            method: 'FAST_SUPPORT_USD',
+            amountIQD,
+            amountUSD,
+            txRef: 'ADMIN_CMD',
+            status: 'approved'
+          });
+
+          const totalIqd = Math.round(updatedUser.balance * IQD_RATE);
+          await sendTgMessage(
+            targetId,
+            `✅ <b>تم شحن رصيدك في M7 Vault</b>\nالمبلغ المضاف: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nرصيدك الحالي: <b>${totalIqd.toLocaleString()} د.ع (${updatedUser.balance.toFixed(2)} USDT)</b>`
+          );
+          await sendTgMessage(
+            chatId,
+            `✅ <b>شەحن ب سەرکەفتی هاتە کرن</b>\nئایدی: <code>${targetId}</code>\nبڕێ زێدەکری: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nبالانسێ نوکە: <b>${totalIqd.toLocaleString()} د.ع (${updatedUser.balance.toFixed(2)} USDT)</b>`
+          );
         }
-      );
+      } else if (isAdmin && text.startsWith('/add')) {
+        const parts = text.split(/\s+/);
+        const targetId = parts[1];
+        const iqdVal = Number(parts[2]);
+
+        if (!targetId || !Number.isFinite(iqdVal) || iqdVal <= 0) {
+          await sendTgMessage(chatId, `⚠️ شێوازێ دروست:\n<code>/add 591827364 17000</code>`);
+        } else {
+          const amountIQD = Math.round(iqdVal);
+          const amountUSD = Number((amountIQD / IQD_RATE).toFixed(2));
+
+          const updatedUser = await User.findOneAndUpdate(
+            { tgId: String(targetId) },
+            { $inc: { balance: amountUSD } },
+            { new: true, upsert: true }
+          );
+
+          await Deposit.create({
+            tgId: String(targetId),
+            method: 'FAST_SUPPORT_IQD',
+            amountIQD,
+            amountUSD,
+            txRef: 'ADMIN_CMD',
+            status: 'approved'
+          });
+
+          const totalIqd = Math.round(updatedUser.balance * IQD_RATE);
+          await sendTgMessage(
+            targetId,
+            `✅ <b>تم شحن رصيدك في M7 Vault</b>\nالمبلغ المضاف: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nرصيدك الحالي: <b>${totalIqd.toLocaleString()} د.ع (${updatedUser.balance.toFixed(2)} USDT)</b>`
+          );
+          await sendTgMessage(
+            chatId,
+            `✅ <b>شەحن ب سەرکەفتی هاتە کرن</b>\nئایدی: <code>${targetId}</code>\nبڕێ زێدەکری: <b>${amountIQD.toLocaleString()} د.ع (${amountUSD} USDT)</b>\nبالانسێ نوکە: <b>${totalIqd.toLocaleString()} د.ع (${updatedUser.balance.toFixed(2)} USDT)</b>`
+          );
+        }
+      } else if (isAdmin && text.startsWith('/bal')) {
+        const targetId = text.split(/\s+/)[1];
+        if (!targetId) {
+          await sendTgMessage(chatId, `⚠️ شێوازێ دروست:\n<code>/bal 591827364</code>`);
+        } else {
+          const u = await User.findOne({ tgId: String(targetId) }).lean();
+          if (!u) {
+            await sendTgMessage(chatId, `❌ چ هەژمار ب ئایدیێ <code>${targetId}</code> نەهاتنە دیتن.`);
+          } else {
+            const totalIqd = Math.round((u.balance || 0) * IQD_RATE);
+            await sendTgMessage(
+              chatId,
+              `💳 <b>زانیاریێن هەژمارێ</b>\nئایدی: <code>${u.tgId}</code>\nناڤ: ${u.name || '—'}\nبالانس: <b>${totalIqd.toLocaleString()} د.ع (${Number(u.balance || 0).toFixed(2)} USDT)</b>`
+            );
+          }
+        }
+      }
     }
 
     if (update.callback_query) {
