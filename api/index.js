@@ -750,7 +750,7 @@ app.post('/api/webhook', async (req, res) => {
       const adminList = String(ADMIN_CHAT_ID || '').split(',').map(s => s.trim()).filter(Boolean);
       const isAdmin = adminList.includes(chatId);
 
-            if (text === '/start') {
+      if (text === '/start') {
         await sendTgMessage(
           chatId,
           `مرحباً بك في <b>M7 Vault</b> ⚡\nشحن ألعاب فوري وبطاقات رقمية تلقائية 24/7.\n\nبخێرهاتی بۆ <b>M7 Vault</b> — شەحنا یاریان و کارتێن دیجیتاڵی ب شێوەکێ ئۆتۆماتیکی.\n\nWelcome to <b>M7 Vault</b> — Instant automated game top-ups & digital cards.`,
@@ -760,8 +760,6 @@ app.post('/api/webhook', async (req, res) => {
             ]]
           }
         );
-      }
-
       } else if (isAdmin && text.startsWith('/addusd')) {
         const parts = text.split(/\s+/);
         const targetId = parts[1];
