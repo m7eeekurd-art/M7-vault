@@ -25,7 +25,7 @@ async function connectDB() {
   if (cachedDb && mongoose.connection.readyState === 1) return cachedDb;
   cachedDb = await mongoose.connect(MONGODB_URI, {
     maxPoolSize: 5,
-    serverSelectionTimeoutMS: 4000
+    serverSelectionTimeoutMS: 10000
   });
   return cachedDb;
 }
@@ -572,15 +572,17 @@ function triggerBackgroundRefresh() {
 
 async function getLiveCatalog() {
   const now = Date.now();
+  const cacheTtl = 30 * 60 * 1000;
+
   if (memoryCatalog.items.length && memoryCatalog.items.some(x => x.category === 'games')) {
-    if (now - memoryCatalog.time >= 5 * 60 * 1000) triggerBackgroundRefresh();
+    if (now - memoryCatalog.time >= cacheTtl) triggerBackgroundRefresh();
     return memoryCatalog.items;
   }
 
   const dbCache = await CatalogCache.findOne({ key: CATALOG_CACHE_KEY }).lean().catch(() => null);
   if (dbCache && Array.isArray(dbCache.items) && dbCache.items.some(x => x.category === 'games')) {
     memoryCatalog = { time: new Date(dbCache.updatedAt).getTime(), items: dbCache.items };
-    if (now - memoryCatalog.time >= 5 * 60 * 1000) triggerBackgroundRefresh();
+    if (now - memoryCatalog.time >= cacheTtl) triggerBackgroundRefresh();
     return dbCache.items;
   }
 
@@ -589,20 +591,28 @@ async function getLiveCatalog() {
 
 app.post('/api/init', async (req, res) => {
   try {
-    await connectDB();
     const { tgId, name, username } = req.body || {};
     const safeTgId = String(tgId || 'guest');
 
-    let user = await User.findOne({ tgId: safeTgId }).lean();
-    if (!user) {
-      user = await User.create({ tgId: safeTgId, name: name || 'User', username: username || '' });
+    let dbReady = false;
+    try {
+      await connectDB();
+      dbReady = true;
+    } catch (_) {}
+
+    let user = { tgId: safeTgId, name: name || 'User', username: username || '', balance: 0 };
+    let orders = [];
+
+    if (dbReady) {
+      let dbUser = await User.findOne({ tgId: safeTgId }).lean().catch(() => null);
+      if (!dbUser) {
+        dbUser = await User.create({ tgId: safeTgId, name: name || 'User', username: username || '' }).catch(() => user);
+      }
+      if (dbUser) user = dbUser;
+      orders = await Order.find({ tgId: safeTgId }).sort({ createdAt: -1 }).limit(20).lean().catch(() => []);
     }
 
-    const [catalog, orders] = await Promise.all([
-      getLiveCatalog(),
-      Order.find({ tgId: safeTgId }).sort({ createdAt: -1 }).limit(20).lean()
-    ]);
-
+    const catalog = await getLiveCatalog();
     res.json({ user, catalog, orders, rate: IQD_RATE });
   } catch (err) {
     res.status(500).json({ error: err.message });
