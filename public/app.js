@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V12';
+const CACHE_KEY = 'M7_VAULT_CACHE_V13';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -210,13 +210,14 @@ function getFallbackMonogramSvg(title, seedStr) {
 }
 
 function getLogoHtml(groupId, title, logoUrl, category = 'games') {
-  const fallbackSvg = BRAND_SVGS[groupId] || getFallbackMonogramSvg(title, groupId);
+  const brandSvg = BRAND_SVGS[groupId];
+  if (brandSvg) {
+    return brandSvg;
+  }
+  const fallbackSvg = getFallbackMonogramSvg(title, groupId);
   if (logoUrl && /^https?:\/\//i.test(logoUrl)) {
     const safeUrl = logoUrl.replace(/"/g, '&quot;');
     return `<img src="${safeUrl}" alt="" loading="eager" decoding="async" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackSvg)}')" />`;
-  }
-  if (category === 'cards' && BRAND_SVGS[groupId]) {
-    return BRAND_SVGS[groupId];
   }
   return fallbackSvg;
 }
