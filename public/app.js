@@ -1,7 +1,7 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V18';
+const CACHE_KEY = 'M7_VAULT_CACHE_V19';
 
 let currentLang = 'ar';
 let currentTab = 'games';
@@ -232,7 +232,7 @@ function getFallbackMonogramSvg(title, seedStr) {
   return `<svg viewBox="0 0 64 64"><defs><linearGradient id="gm_${Math.abs(hash)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gm_${Math.abs(hash)})"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="39" text-anchor="middle" fill="#FFF" font-size="21" font-weight="900" font-family="sans-serif">${initials}</text></svg>`;
 }
 
-function getLogoHtml(groupId, title, logoUrl, category = 'games') {
+function getLogoHtml(groupId, title) {
   const brandSvg = BRAND_SVGS[groupId];
   if (brandSvg) {
     return brandSvg;
@@ -531,7 +531,7 @@ function renderContent() {
       let listHtml = '<div class="items-list">';
       filtered.forEach(item => {
         const title = item.name?.[currentLang] || item.name?.ar || '';
-        const logoHtml = getLogoHtml(item.groupId, title, item.logoUrl, currentTab);
+        const logoHtml = getLogoHtml(item.groupId, title);
         listHtml += `
           <div class="item-card">
             <div class="item-left">
@@ -561,7 +561,6 @@ function renderContent() {
       if (!groupsMap.has(gKey)) {
         groupsMap.set(gKey, {
           groupId: gKey,
-          logoUrl: item.logoUrl || '',
           groupTitle: item.groupTitle || item.name,
           minIQD: item.sellIQD,
           minUSD: item.sellUSD,
@@ -575,7 +574,6 @@ function renderContent() {
           g.seenPkgKeys.add(pkgKey);
           g.items.push(item);
         }
-        if (!g.logoUrl && item.logoUrl) g.logoUrl = item.logoUrl;
         if (item.sellIQD < g.minIQD) {
           g.minIQD = item.sellIQD;
           g.minUSD = item.sellUSD;
@@ -607,7 +605,7 @@ function renderContent() {
         const isSelected = g.groupId === activeGroupId;
         if (isSelected) selectedGroupInRow = g;
         const gTitle = g.groupTitle?.[currentLang] || g.groupTitle?.ar || g.groupId;
-        const logoHtml = getLogoHtml(g.groupId, gTitle, g.logoUrl, currentTab);
+        const logoHtml = getLogoHtml(g.groupId, gTitle);
 
         gridHtml += `
           <div class="app-tile ${isSelected ? 'selected' : ''}" onclick="toggleGroup('${g.groupId}')">
@@ -619,7 +617,7 @@ function renderContent() {
 
       if (selectedGroupInRow) {
         const gTitle = selectedGroupInRow.groupTitle?.[currentLang] || selectedGroupInRow.groupTitle?.ar || '';
-        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle, selectedGroupInRow.logoUrl, currentTab);
+        const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle);
         const subTabs = buildSubTabs(selectedGroupInRow.groupId, selectedGroupInRow.items, currentTab);
 
         const currentSubObj = subTabs.find(t => t.key === activeSubTab) || subTabs[0];
