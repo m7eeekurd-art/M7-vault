@@ -1,14 +1,14 @@
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 
-const CACHE_KEY = 'M7_VAULT_CACHE_V7';
+const CACHE_KEY = 'M7_VAULT_CACHE_V9';
 
 let currentLang = 'ar';
 let currentTab = 'games';
 let activeGroupId = null;
+let activeSubTab = null;
 let selectedItem = null;
 
-// ڕێزبەندییا یاریێن ژ هەمیا بەرنیاستر ل دەستپێکێ
 const GAME_POPULARITY = {
   pubgm: 1,
   freefire: 2,
@@ -35,7 +35,6 @@ const GAME_POPULARITY = {
   eggyparty: 23
 };
 
-// ڕێزبەندییا کارتێن ژ هەمیا بەرنیاستر ل دەستپێکێ
 const CARD_POPULARITY = {
   pubgm_voucher: 1,
   telegram: 2,
@@ -246,11 +245,6 @@ function sortPackagesSequentially(items) {
     const na = `${a.name?.en || ''} ${a.name?.ar || ''}`.toLowerCase();
     const nb = `${b.name?.en || ''} ${b.name?.ar || ''}`.toLowerCase();
 
-    const isPassA = /(pass|prime|weekly|monthly|membership|sub|bundle|pack|crate)/i.test(na) && !/(\d+)\s*(uc|diamonds|cp|coins|points)/i.test(na);
-    const isPassB = /(pass|prime|weekly|monthly|membership|sub|bundle|pack|crate)/i.test(nb) && !/(\d+)\s*(uc|diamonds|cp|coins|points)/i.test(nb);
-
-    if (isPassA !== isPassB) return isPassA ? 1 : -1;
-
     const numMatchA = na.match(/(\d+(?:,\d+)*)\s*(uc|diamonds|diamond|cp|coins|coin|points|tokens|stars|\$)/i);
     const numMatchB = nb.match(/(\d+(?:,\d+)*)\s*(uc|diamonds|diamond|cp|coins|coin|points|tokens|stars|\$)/i);
 
@@ -262,6 +256,75 @@ function sortPackagesSequentially(items) {
 
     return a.sellIQD - b.sellIQD;
   });
+}
+
+function buildSubTabs(groupId, items, category) {
+  const dict = I18N[currentLang];
+  const buckets = new Map();
+
+  const addBucket = (key, label, priority, item) => {
+    if (!buckets.has(key)) {
+      buckets.set(key, { key, label, priority, items: [] });
+    }
+    buckets.get(key).items.push(item);
+  };
+
+  items.forEach(item => {
+    const text = `${item.name?.en || ''} ${item.name?.ar || ''}`.toLowerCase();
+
+    if (category === 'games') {
+      if (groupId === 'pubgm') {
+        if (text.includes('prime plus')) {
+          addBucket('prime_plus', 'Prime Plus', 2, item);
+        } else if (/\bprime\b/.test(text)) {
+          addBucket('prime', 'Prime', 3, item);
+        } else if (/(royale pass|royal pass|\brp\b|elite pass|upgrade|weekly|monthly|membership|sub|pack|bundle|crate|supply|first purchase|bonus)/i.test(text) && !/^\s*شدات ببجي\s+\d+\s*uc\s*$/i.test(item.name?.ar || '')) {
+          addBucket('other', dict.subTabOther, 4, item);
+        } else {
+          addBucket('uc', 'UC', 1, item);
+        }
+      } else {
+        if (/(prime plus)/i.test(text)) {
+          addBucket('prime_plus', 'Prime Plus', 2, item);
+        } else if (/(pass|weekly|monthly|membership|starlight|twilight|battle pass|supply|sub|elite)/i.test(text)) {
+          addBucket('passes', dict.subTabPasses, 2, item);
+        } else if (/(bundle|pack|crate|box|chest|card|special)/i.test(text)) {
+          addBucket('other', dict.subTabOther, 3, item);
+        } else {
+          let mainLabel = dict.subTabDirect;
+          if (groupId === 'codm') mainLabel = 'CP';
+          else if (groupId === 'freefire' || groupId === 'mlbb' || groupId === 'coc' || groupId === 'brawlstars') mainLabel = dict.subTabDiamonds;
+          else if (groupId === '8ball' || groupId === 'deltaforce' || groupId === 'efootball') mainLabel = dict.subTabCoins;
+          addBucket('main', mainLabel, 1, item);
+        }
+      }
+    } else {
+      if (groupId === 'telegram') {
+        if (text.includes('premium')) addBucket('premium', 'Premium', 2, item);
+        else addBucket('stars', 'Stars ⭐', 1, item);
+      } else if (/\b(us|usa)\b/i.test(text)) {
+        addBucket('us', 'US 🇺🇸', 1, item);
+      } else if (/\b(uae|ae)\b/i.test(text)) {
+        addBucket('uae', 'UAE 🇦🇪', 2, item);
+      } else if (/\b(tr|turkey)\b/i.test(text)) {
+        addBucket('tr', 'TR 🇹🇷', 3, item);
+      } else if (/\b(uk|gb)\b/i.test(text)) {
+        addBucket('uk', 'UK 🇬🇧', 4, item);
+      } else if (/\b(eu|europe)\b/i.test(text)) {
+        addBucket('eu', 'EU 🇪🇺', 5, item);
+      } else if (/\b(sa|ksa)\b/i.test(text)) {
+        addBucket('ksa', 'KSA 🇸🇦', 6, item);
+      } else {
+        addBucket('global', dict.subTabGlobal, 7, item);
+      }
+    }
+  });
+
+  const sortedTabs = Array.from(buckets.values()).sort((a, b) => a.priority - b.priority);
+  sortedTabs.forEach(t => {
+    t.items = sortPackagesSequentially(t.items);
+  });
+  return sortedTabs;
 }
 
 const I18N = {
@@ -280,6 +343,12 @@ const I18N = {
     startsFrom: 'من',
     instantGameTag: 'شحن مباشر عبر Player ID ⚡',
     instantCardTag: 'كود / تفعيل فوري ⚡',
+    subTabDirect: 'شحن مباشر',
+    subTabDiamonds: 'جواهر',
+    subTabCoins: 'كوينز',
+    subTabPasses: 'عضويات / Pass',
+    subTabOther: 'عروض / أخرى',
+    subTabGlobal: 'عالمي',
     playerPlaceholder: 'أدخل Player ID أو المعرف الخاص بك',
     confirmBuy: 'تأكيد الشراء ⚡',
     cancel: 'إلغاء',
@@ -312,6 +381,12 @@ const I18N = {
     startsFrom: 'ژ',
     instantGameTag: 'شەحنا ڕاستەوخۆ ب Player ID ⚡',
     instantCardTag: 'کۆد / چالاککرنا ئێکسەر ⚡',
+    subTabDirect: 'شەحنا ڕاستەوخۆ',
+    subTabDiamonds: 'گەوهەر',
+    subTabCoins: 'کۆینز',
+    subTabPasses: 'Pass / ئەندامێتی',
+    subTabOther: 'ئۆفەر / یێن دی',
+    subTabGlobal: 'جیهانی',
     playerPlaceholder: 'کۆدێ یاریکەری یان ئەکاونتی بنڤیسە',
     confirmBuy: 'پشتڕاستکرنا کڕینێ ⚡',
     cancel: 'پەشیمانبوون',
@@ -344,6 +419,12 @@ const I18N = {
     startsFrom: 'From',
     instantGameTag: 'Direct Player ID Top-Up ⚡',
     instantCardTag: 'Instant Code / Activation ⚡',
+    subTabDirect: 'Direct Top-Up',
+    subTabDiamonds: 'Diamonds',
+    subTabCoins: 'Coins',
+    subTabPasses: 'Passes',
+    subTabOther: 'Other / Offers',
+    subTabGlobal: 'Global',
     playerPlaceholder: 'Enter your Player ID or Username',
     confirmBuy: 'Confirm Purchase ⚡',
     cancel: 'Cancel',
@@ -396,6 +477,7 @@ function updateWalletUI() {
 function switchTab(tab) {
   currentTab = tab;
   activeGroupId = null;
+  activeSubTab = null;
   ['games', 'cards', 'orders'].forEach(t => {
     document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
   });
@@ -403,13 +485,24 @@ function switchTab(tab) {
 }
 
 function toggleGroup(gId) {
-  activeGroupId = (activeGroupId === gId) ? null : gId;
+  if (activeGroupId === gId) {
+    activeGroupId = null;
+    activeSubTab = null;
+  } else {
+    activeGroupId = gId;
+    activeSubTab = null;
+  }
   renderContent();
   if (activeGroupId) {
     requestAnimationFrame(() => {
       document.getElementById('activeDrawer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   }
+}
+
+function selectSubTab(subKey) {
+  activeSubTab = subKey;
+  renderContent();
 }
 
 function renderContent() {
@@ -527,7 +620,21 @@ function renderContent() {
       if (selectedGroupInRow) {
         const gTitle = selectedGroupInRow.groupTitle?.[currentLang] || selectedGroupInRow.groupTitle?.ar || '';
         const miniLogo = getLogoHtml(selectedGroupInRow.groupId, gTitle, selectedGroupInRow.logoUrl, currentTab);
-        const orderedItems = sortPackagesSequentially(selectedGroupInRow.items);
+        const subTabs = buildSubTabs(selectedGroupInRow.groupId, selectedGroupInRow.items, currentTab);
+
+        const currentSubObj = subTabs.find(t => t.key === activeSubTab) || subTabs[0];
+        if (!activeSubTab && currentSubObj) activeSubTab = currentSubObj.key;
+        const orderedItems = currentSubObj ? currentSubObj.items : sortPackagesSequentially(selectedGroupInRow.items);
+
+        let subTabsHtml = '';
+        if (subTabs.length > 1) {
+          subTabsHtml = '<div class="sub-tabs-bar">';
+          subTabs.forEach(st => {
+            const isAct = st.key === currentSubObj.key;
+            subTabsHtml += `<button class="sub-tab-btn ${isAct ? 'active' : ''}" onclick="selectSubTab('${st.key}')">${st.label} (${st.items.length})</button>`;
+          });
+          subTabsHtml += '</div>';
+        }
 
         gridHtml += `
           <div class="inline-drawer" id="activeDrawer">
@@ -536,11 +643,12 @@ function renderContent() {
                 <div class="drawer-mini-logo">${miniLogo}</div>
                 <div>
                   <div class="drawer-title">${gTitle}</div>
-                  <div class="drawer-sub">${orderedItems.length} ${dict.packagesAvailable} • ${subTag}</div>
+                  <div class="drawer-sub">${selectedGroupInRow.items.length} ${dict.packagesAvailable} • ${subTag}</div>
                 </div>
               </div>
               <button class="drawer-close-btn" onclick="toggleGroup('${selectedGroupInRow.groupId}')">✕</button>
             </div>
+            ${subTabsHtml}
             <div class="drawer-packages">`;
 
         orderedItems.forEach(item => {
